@@ -392,10 +392,10 @@ body.emb header .wrap,body.emb #ptabs,body.emb #lbq{display:none!important}body.
 </main>
 </div>
 
-<script src="lb.js?v=mxdm2bj0"></script>
-<script src="lbmetas.js?v=mxdm2bj0"></script>
-<script src="lbchat.js?v=mxdm2bj0"></script>
-<script src="lbvendas.js?v=mxdm2bj0"></script>
+<script src="lb.js?v=mxdt5i0y"></script>
+<script src="lbmetas.js?v=mxdt5i0y"></script>
+<script src="lbchat.js?v=mxdt5i0y"></script>
+<script src="lbvendas.js?v=mxdt5i0y"></script>
 <script>
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -837,7 +837,7 @@ function renderMes(){
       h+=`<div class="grid g2" style="margin-top:10px"><div class="card k"><div class="l">Já entrou</div><div class="v" style="font-size:18px">${brl(er)}</div><div class="s">de ${brl(m.ent)} previstos</div>${entBar(et,er,m)}</div>
       <div class="card k"><div class="l">Já saiu</div><div class="v" style="font-size:18px">${brl(sr)}</div><div class="s">de ${brl(m.sai)} previstos</div>${saiBar(st,sr,m)}</div></div>`;
     }
-    if(m.aporte&&m.tipo!=='fechado'){const sem=m.fim-(k==='2026-12'?2*m.aporte:m.aporte);
+    if(m.aporte&&m.tipo!=='fechado'){const sem=m.fim-m.aporte; // 07/12: o aporte de nov já entrou (fora da conta)
       h+=`<p class="note">Sem o aporte do investidor, este mês terminaria em <b class="${cls(sem)}">${brl(sem)}</b>.</p>`}
     if(m.nota)h+=`<p class="note">${esc(m.nota)}</p>`;
     if(m.ent_tipos)h+=etpHtml(m.ent_tipos);
@@ -1018,7 +1018,7 @@ function renderRiscos(){const el=document.getElementById('riscos');if(!el||!D)re
   const AL=((TAR&&TAR.metas)||[]).filter(x=>['alerta','despesa'].includes(x.tipo)&&!['Pago','Resolvido'].includes(x.situacao)).map(x=>x.titulo+(x.valor?' ('+brl(+x.valor)+')':'')+(x.alvo?': '+x.alvo:'')+(x.prazo?' · prazo '+x.prazo:''));
   el.innerHTML=AL.concat(D.riscos).map(r=>`<div class="row"><div class="t"><span style="color:var(--sub);font-size:13.5px">${esc(r)}</span></div></div>`).join('');}
 function renderEst(){
-  const ks=['2026-11','2026-12','2027-01'];
+  const ks=Object.keys(D.meses).filter(k=>D.meses[k].tipo!=='fechado').sort(); // 07/12: mês do extrato + os seguintes
   document.getElementById('estcards').innerHTML=ks.map(k=>{const m=D.meses[k];
     return `<div class="card bar k"><div class="l">${MESES[+k.slice(5,7)-1]} ${k.slice(0,4)}</div><div class="v ${cls(m.fim)}">${brl(m.fim)}</div>
     <div class="s">saldo previsto no fim do mês</div>
