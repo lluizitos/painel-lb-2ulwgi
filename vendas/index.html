@@ -97,6 +97,7 @@ label textarea{min-height:64px;resize:vertical}
 #tmeu .who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#tmeu .who button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--sub)}#tmeu .who button.on{background:var(--card2);color:var(--ink);border-color:var(--sub)}
 #tmeu .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){#tmeu .g2{grid-template-columns:1fr}}
 #tmeu .rl{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}#tmeu .rl:first-child{border-top:0}#tmeu .rl span{color:var(--sub);min-width:0;overflow-wrap:anywhere}#tmeu .rl b{white-space:nowrap}
+.ctbox{border:1px dashed var(--line,#444);border-radius:10px;padding:10px 12px;margin-top:4px}.ctbox .lnk{background:none;border:0;color:var(--pk,#e8a);text-decoration:underline;cursor:pointer;padding:0;font:inherit}.ctup{display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -146,6 +147,8 @@ label textarea{min-height:64px;resize:vertical}
     <label>WhatsApp<input name="contato" inputmode="tel" placeholder="(37) 9…"></label>
     <label>E-mail<input data-ck="email" type="email" inputmode="email" placeholder="opcional"></label>
     <label class="w">Endereço do contratante<input name="endereco"></label>
+    <input type="hidden" name="contrato_arq">
+    <div class="w" id="ctx"></div>
     <div class="sec">Produção do show <small style="letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">contatos para a estrada · tudo opcional</small></div>
     <input type="hidden" name="contatos">
     <label>Passagem de som<input data-ck="passagem" type="time"></label>
@@ -165,7 +168,7 @@ label textarea{min-height:64px;resize:vertical}
     <div class="sec">Pagamentos <small style="letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">o combinado e o que já entrou</small></div>
     <div class="w" id="pgx"></div>
     <div class="sec">Contrato e nota</div>
-    <label>Contrato<select name="contrato"><option>Assinado</option><option>Enviado, aguardando</option><option>Não assinado</option><option>Sem contrato</option><option>Não informado</option></select></label>
+    <label>Contrato<select name="contrato"><option>Anexado</option><option>Assinado</option><option>Enviado, aguardando</option><option>Não assinado</option><option>Sem contrato</option><option>Não informado</option></select></label>
     <label>Nota fiscal<select name="nota"><option>Com NF</option><option>Sem NF</option><option>Não informado</option></select></label>
     <div class="sec">Venda</div>
     <label>Data da venda<input type="date" name="data_venda"></label>
@@ -182,8 +185,8 @@ label textarea{min-height:64px;resize:vertical}
 </form></div>
 <div id="vw"><div class="vwc"><div id="vwb"></div><button type="button" class="btn" id="vwx">Fechar</button></div></div>
 
-<script src="../lb.js?v=mxdlyyi4"></script>
-<script src="../lbvendas.js?v=mxdlyyi4"></script>
+<script src="../lb.js?v=mxdm2bj0"></script>
+<script src="../lbvendas.js?v=mxdm2bj0"></script>
 <script>
 const TIPOS=['Show','Prefeitura','Casamento','Aniversário','Formatura','Evento corporativo','Evento de fim de ano','Réveillon','Rodeio','Exposição','Show próprio (Sem Roteiro)','Show próprio (Colab)'];
 const brl=v=>v==null||isNaN(v)?'—':(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
@@ -278,15 +281,15 @@ document.getElementById('fil').onclick=e=>{const b=e.target.closest('.chip');if(
 
 function pills(s){
   const st={'Confirmado':'pk','A confirmar':'am','Realizado':'ok','Cancelado':''}[s.status]??'';
-  const ct={'Assinado':'ok','Enviado, aguardando':'am','Não assinado':'pk','Sem contrato':'pk'}[s.contrato]??'';
+  const ct={'Anexado':'ok','Assinado':'ok','Enviado, aguardando':'am','Não assinado':'pk','Sem contrato':'pk'}[s.contrato]??'';
   const nf={'Com NF':'ok','Sem NF':'','Não informado':'am'}[s.nota]??'am';
-  return `<span class="pill ${st}">${esc(s.status||'—')}</span><span class="pill ${ct}">contrato: ${esc(s.contrato||'não informado')}</span><span class="pill ${nf}">${s.nota==='Com NF'?'com NF':s.nota==='Sem NF'?'sem NF':'NF a definir'}</span>`;
+  return `<span class="pill ${st}">${esc(s.status||'—')}</span><span class="pill ${ct}">contrato: ${esc(s.contrato||'não informado')}${s.contrato==='Anexado'&&ctJ(s).em?' '+ctD(ctJ(s).em):''}</span><span class="pill ${nf}">${s.nota==='Com NF'?'com NF':s.nota==='Sem NF'?'sem NF':'NF a definir'}</span>`;
 }
 function render(){
   const fut=SHOWS.filter(s=>s.data>=HOJE&&s.status!=='Cancelado');
   let l=SHOWS;
   if(filtro==='prox')l=fut;
-  if(filtro==='contrato')l=fut.filter(s=>s.contrato!=='Assinado');
+  if(filtro==='contrato')l=fut.filter(s=>!CTOK(s));
   if(filtro==='nota')l=fut.filter(s=>!s.nota||s.nota==='Não informado');
   if(filtro==='hist')l=SHOWS.filter(s=>s.data<HOJE).sort((a,b)=>b.data.localeCompare(a.data));
   if(filtro==='receber')l=SHOWS.filter(s=>s.status!=='Cancelado'&&calc(s).falta>0);
@@ -300,7 +303,7 @@ function render(){
    else br.innerHTML=''}
   const cs=fut.map(calc);
   const vend=cs.reduce((a,c)=>a+c.v,0),fal=cs.reduce((a,c)=>a+c.falta,0),com=cs.some(c=>c.com==null)?null:cs.reduce((a,c)=>a+c.com,0);
-  const semc=fut.filter(s=>s.contrato!=='Assinado').length;
+  const semc=fut.filter(s=>!CTOK(s)).length;
   {// sinais e parcelas programados (combinado de cada show) que ainda não entraram
    const P=[];SHOWS.filter(s=>s.status!=='Cancelado').forEach(s=>{const pl=jp(s.plano);if(!pl||!pl.parcelas||!pl.parcelas.length)return;
      stParc(pl,jp(s.recebimentos)).forEach((x,i,a)=>{if(x.st!=='pago'&&+x.v>0)P.push({s,x,i,n:a.length,tp:pl.tipo})})});
@@ -393,9 +396,9 @@ async function gravarPg(){const m=document.getElementById('msg');
   m.textContent='Gravando pagamento…';
   try{const r=await api({acao:'salvar',show:o});if(!r.ok)throw new Error(r.erro);Object.assign(s,o);render();m.innerHTML='<span class="pos">Pagamento gravado ✓</span>'}
   catch(e){m.innerHTML='<span class="neg">Não gravou ('+esc(e.message)+'). Toque em Salvar.</span>'}}
-async function verAnexo(a){const vw=document.getElementById('vw'),b=document.getElementById('vwb');b.innerHTML='<p class="note">Abrindo comprovante…</p>';vw.classList.add('open');
+async function verAnexo(a,oq){const vw=document.getElementById('vw'),b=document.getElementById('vwb');b.innerHTML='<p class="note">Abrindo '+(oq||'comprovante')+'…</p>';vw.classList.add('open');
   try{const x=await api({acao:'ver_anexo',id:a.id});if(!x.ok)throw new Error(x.erro);const bl=new Blob([Uint8Array.from(atob(x.dados),c=>c.charCodeAt(0))],{type:x.tipo}),u=URL.createObjectURL(bl);
-    b.innerHTML=/^image\//.test(x.tipo)?`<img src="${u}" alt="Comprovante">`:`<a class="btn pkb" href="${u}" target="_blank" download="${esc(x.nome)}">Abrir PDF</a>`}
+    b.innerHTML=(/^image\//.test(x.tipo)?`<img src="${u}" alt="Arquivo">`:'')+`<a class="btn pkb" href="${u}" target="_blank" download="${esc(x.nome)}">${/^image\//.test(x.tipo)?'Baixar':'Abrir PDF'}</a>`}
   catch(e){b.innerHTML='<p class="note neg">Não consegui abrir ('+esc(e.message)+').</p>'}}
 document.getElementById('vwx').onclick=()=>document.getElementById('vw').classList.remove('open');
 document.getElementById('pgx').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -420,7 +423,22 @@ function abrirEd(s){editId=s?s.id:null;document.getElementById('edt').textConten
   const adm=PAPEL==='admin';['vendedor','comissao_pct'].forEach(k=>{ef[k].readOnly=!adm;ef[k].title=adm?'':'Só a administração muda'});if(!adm&&!s)ef.vendedor.value=ALIAS[LB.norm(NOME)]||NOME;
   PL=jp(d.plano)||{tipo:'',parcelas:[]};PL.parcelas=PL.parcelas||[];RC=jp(d.recebimentos)||[];if(!RC.length&&+d.recebido>0)RC=[{data:'',valor:+d.recebido,obs:'total lançado antes, sem detalhe'}];RCED=null; // não some o que já tinha sido lançado só como total
   if(!PL.tipo&&num(d.sinal)>0){PL={tipo:'sinal',parcelas:[{v:num(d.sinal),venc:''},{v:Math.max(0,(num(d.valor)||0)-num(d.sinal)),venc:d.venc_restante||''}]}} // shows antigos com sinal
-  ckPoe(d);renderPg();document.getElementById('msg').textContent='';prev();ed.classList.add('open')}
+  ckPoe(d);ctPoe();renderPg();document.getElementById('msg').textContent='';prev();ed.classList.add('open')}
+/* 07/12: contrato do show (PDF ou foto) — vai para a pasta privada do Drive; o campo contrato vira "Anexado" */
+const ctD=d=>String(d||'').slice(0,10).split('-').reverse().join('/');
+const ctJ=s=>{try{return JSON.parse((s&&s.contrato_arq)||'null')}catch(e){return null}};
+const CTOK=s=>s.contrato==='Assinado'||(s.contrato==='Anexado'&&!!ctJ(s));
+function ctPoe(){const a=ctJ({contrato_arq:ef.contrato_arq.value}),b=document.getElementById('ctx');
+  b.innerHTML=`<div class="ctbox"><b>📄 Contrato</b> ${a?`anexado em ${ctD(a.em)} · <button type="button" class="lnk" id="ctver">ver / baixar</button>`:'<span class="note">ainda não anexado</span>'}
+  ${RO?'':`<label class="ctup">${a?'Trocar arquivo':'Anexar contrato (PDF ou foto)'}<input type="file" id="ctf" accept="image/*,application/pdf"></label>`}<div class="note" id="ctmsg"></div></div>`}
+document.getElementById('ctx').addEventListener('click',e=>{if(e.target.id==='ctver')verAnexo(ctJ({contrato_arq:ef.contrato_arq.value}),'contrato')});
+document.getElementById('ctx').addEventListener('change',async e=>{if(e.target.id!=='ctf')return;const f=e.target.files[0];if(!f)return;const m=document.getElementById('ctmsg');
+  m.textContent='Enviando contrato…';try{const a=await prepArq(f),x=await api({acao:'anexo',dados:a.dados,tipo:a.tipo,show:'CONTRATO '+(ef.data.value||'')+' '+(ef.cidade.value||'')});if(!x.ok)throw new Error(x.erro||'erro');
+    ef.contrato_arq.value=JSON.stringify({id:x.id,nome:x.nome,tipo:x.tipo,em:HOJE});ef.contrato.value='Anexado';ctPoe();
+    if(editId){const r=await api({acao:'salvar',show:{id:editId,data:ef.data.value,contrato_arq:ef.contrato_arq.value,contrato:'Anexado'}});const s=SHOWS.find(z=>String(z.id)===String(editId));if(r.ok&&s){s.contrato_arq=ef.contrato_arq.value;s.contrato='Anexado'}
+      document.getElementById('ctmsg').textContent=r.ok?'Contrato anexado e salvo.':'Arquivo enviado; toque em Salvar para gravar.'}
+    else document.getElementById('ctmsg').textContent='Arquivo enviado; toque em Salvar para gravar o show.'}
+  catch(err){m.innerHTML='<span class="neg">Não consegui enviar ('+esc(err.message)+').</span>'}});
 /* 07/12: contatos da produção (JSON no campo "contatos"); reaproveita contato de outro show pelo nome */
 const ckJ=s=>{try{return JSON.parse((s&&s.contatos)||'{}')||{}}catch(e){return {}}};
 function ckLe(){const o={};ef.querySelectorAll('[data-ck]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.ck]=v});ef.contatos.value=Object.keys(o).length?JSON.stringify(o):''}
@@ -467,7 +485,7 @@ ef.addEventListener('submit',async e=>{e.preventDefault();const m=document.getEl
   catch(err){m.innerHTML='<span class="neg">Não salvou ('+esc(err.message)+'). Tente de novo.</span>'}
   bt.disabled=false});
 </script>
-<script src="../lbchat.js?v=mxdlyyi4"></script>
+<script src="../lbchat.js?v=mxdm2bj0"></script>
 <script>LBCHAT.auto(document.querySelector('main.wrap').firstElementChild,{base:'../',pagina:'Vendas',exemplo:'quantos shows vendi este mês?'})</script>
 </body>
 </html>
