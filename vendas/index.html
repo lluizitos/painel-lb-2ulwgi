@@ -141,10 +141,22 @@ label textarea{min-height:64px;resize:vertical}
     <label>Duração do show<input name="duracao" placeholder="ex.: 2h30"></label>
     <label>Som e luz<select name="estrutura"><option value="">—</option><option>Nossa (ônibus/galpão)</option><option>Do contratante</option><option>Mista</option></select></label>
     <div class="sec">Contratante</div>
-    <label class="w">Nome / empresa / prefeitura<input name="contratante"></label>
+    <label class="w">Nome / empresa / prefeitura<input name="contratante" list="dl_cont"></label>
     <label>CPF ou CNPJ<input name="contratante_doc" inputmode="numeric"></label>
-    <label>Telefone / contato<input name="contato" inputmode="tel"></label>
+    <label>WhatsApp<input name="contato" inputmode="tel" placeholder="(37) 9…"></label>
+    <label>E-mail<input data-ck="email" type="email" inputmode="email" placeholder="opcional"></label>
     <label class="w">Endereço do contratante<input name="endereco"></label>
+    <div class="sec">Produção do show <small style="letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">contatos para a estrada · tudo opcional</small></div>
+    <input type="hidden" name="contatos">
+    <label>Passagem de som<input data-ck="passagem" type="time"></label>
+    <label>Chegada da equipe<input data-ck="chegada" type="time"></label>
+    <label class="w">Produtor / responsável no dia<input data-ck="prod_nome" list="dl_prod" placeholder="nome (digite: aparece quem já foi cadastrado)"></label>
+    <label class="w">WhatsApp do produtor<input data-ck="prod_whats" inputmode="tel"></label>
+    <label class="w">Locadora de som e luz<input data-ck="loc_empresa" list="dl_loc" placeholder="empresa (digite: aparece quem já foi cadastrada)"></label>
+    <label>Técnico da locadora<input data-ck="loc_tecnico"></label>
+    <label>WhatsApp do técnico<input data-ck="loc_whats" inputmode="tel"></label>
+    <label class="w">Observações da produção<textarea data-ck="obs" rows="2" placeholder="camarim, estacionamento do ônibus, acesso ao palco…"></textarea></label>
+    <p class="note w" id="ck_nota" style="margin:0"></p>
     <div class="sec">Valores</div>
     <label>Cachê (R$)<input name="valor" inputmode="decimal" placeholder="0"></label>
     <label>Já recebido (R$)<input name="recebido" inputmode="decimal" placeholder="0"></label>
@@ -162,7 +174,7 @@ label textarea{min-height:64px;resize:vertical}
     <label class="w">Como chegou<select name="origem"><option value="">—</option><option>Indicação</option><option>Instagram</option><option>WhatsApp</option><option>Contratante antigo</option><option>Prefeitura / licitação</option><option>Escritório / produtora</option><option>Outro</option></select></label>
     <label class="w">Observações<textarea name="obs"></textarea></label>
   </div>
-  <datalist id="vendl"></datalist>
+  <datalist id="vendl"></datalist><datalist id="dl_prod"></datalist><datalist id="dl_loc"></datalist><datalist id="dl_cont"></datalist>
   <div class="card prev" id="prev"></div>
   <div id="msg"></div>
   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button type="submit" class="btn pkb" id="salvar">Salvar</button></div>
@@ -170,8 +182,8 @@ label textarea{min-height:64px;resize:vertical}
 </form></div>
 <div id="vw"><div class="vwc"><div id="vwb"></div><button type="button" class="btn" id="vwx">Fechar</button></div></div>
 
-<script src="../lb.js?v=mwzd6a78"></script>
-<script src="../lbvendas.js?v=mwzd6a78"></script>
+<script src="../lb.js?v=mxdjkbfy"></script>
+<script src="../lbvendas.js?v=mxdjkbfy"></script>
 <script>
 const TIPOS=['Show','Prefeitura','Casamento','Aniversário','Formatura','Evento corporativo','Evento de fim de ano','Réveillon','Rodeio','Exposição','Show próprio (Sem Roteiro)','Show próprio (Colab)'];
 const brl=v=>v==null||isNaN(v)?'—':(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
@@ -408,8 +420,23 @@ function abrirEd(s){editId=s?s.id:null;document.getElementById('edt').textConten
   const adm=PAPEL==='admin';['vendedor','comissao_pct'].forEach(k=>{ef[k].readOnly=!adm;ef[k].title=adm?'':'Só a administração muda'});if(!adm&&!s)ef.vendedor.value=ALIAS[LB.norm(NOME)]||NOME;
   PL=jp(d.plano)||{tipo:'',parcelas:[]};PL.parcelas=PL.parcelas||[];RC=jp(d.recebimentos)||[];if(!RC.length&&+d.recebido>0)RC=[{data:'',valor:+d.recebido,obs:'total lançado antes, sem detalhe'}];RCED=null; // não some o que já tinha sido lançado só como total
   if(!PL.tipo&&num(d.sinal)>0){PL={tipo:'sinal',parcelas:[{v:num(d.sinal),venc:''},{v:Math.max(0,(num(d.valor)||0)-num(d.sinal)),venc:d.venc_restante||''}]}} // shows antigos com sinal
-  renderPg();document.getElementById('msg').textContent='';prev();ed.classList.add('open')}
-function lerForm(){const o={};[...ef.elements].forEach(el=>{if(el.name)o[el.name]=el.value.trim()});
+  ckPoe(d);renderPg();document.getElementById('msg').textContent='';prev();ed.classList.add('open')}
+/* 07/12: contatos da produção (JSON no campo "contatos"); reaproveita contato de outro show pelo nome */
+const ckJ=s=>{try{return JSON.parse((s&&s.contatos)||'{}')||{}}catch(e){return {}}};
+function ckLe(){const o={};ef.querySelectorAll('[data-ck]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.ck]=v});ef.contatos.value=Object.keys(o).length?JSON.stringify(o):''}
+function ckUlt(f){const l=SHOWS.filter(x=>String(x.id)!==String(editId)).map(x=>({x,c:ckJ(x)})).filter(f).sort((a,b)=>String(b.x.data).localeCompare(String(a.x.data)));return l[0]}
+function ckPoe(d){const o=ckJ(d);ef.querySelectorAll('[data-ck]').forEach(i=>{i.value=o[i.dataset.ck]||'';i.disabled=RO});
+  const uni=a=>[...new Set(a.filter(Boolean).map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b)),op=a=>uni(a).map(v=>`<option value="${esc(v)}">`).join('');
+  const C=SHOWS.map(ckJ);document.getElementById('dl_prod').innerHTML=op(C.map(c=>c.prod_nome));document.getElementById('dl_loc').innerHTML=op(C.map(c=>c.loc_empresa));
+  document.getElementById('dl_cont').innerHTML=op(SHOWS.map(x=>x.contratante).filter(c=>!/^(bilheteria|a definir|-)/i.test(String(c||'').trim())));document.getElementById('ck_nota').textContent=''}
+const ckEnche=(pares,msg)=>{let n=0;pares.forEach(([el,v])=>{if(el&&v&&!el.value.trim()){el.value=v;n++}});if(n){ckLe();document.getElementById('ck_nota').textContent=msg}};
+const ckEl=k=>ef.querySelector(`[data-ck="${k}"]`);
+ef.addEventListener('change',e=>{const t=e.target,nm=LB.norm(t.value||'');if(!nm||RO)return;
+  if(t.dataset.ck==='prod_nome'){const u=ckUlt(y=>LB.norm(y.c.prod_nome||'')===nm);if(u)ckEnche([[ckEl('prod_whats'),u.c.prod_whats]],'WhatsApp do produtor puxado do show de '+fdata(u.x.data)+'.')}
+  if(t.dataset.ck==='loc_empresa'){const u=ckUlt(y=>LB.norm(y.c.loc_empresa||'')===nm);if(u)ckEnche([[ckEl('loc_tecnico'),u.c.loc_tecnico],[ckEl('loc_whats'),u.c.loc_whats]],'Técnico e WhatsApp da locadora puxados do show de '+fdata(u.x.data)+'.')}
+  if(t.name==='contratante'){const u=ckUlt(y=>LB.norm(y.x.contratante||'')===nm);if(u)ckEnche([[ef.contato,u.x.contato],[ckEl('email'),u.c.email],[ef.contratante_doc,u.x.contratante_doc],[ef.endereco,u.x.endereco]],'Dados do contratante puxados do show de '+fdata(u.x.data)+'.')}});
+ef.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ck)ckLe()});
+function lerForm(){ckLe();const o={};[...ef.elements].forEach(el=>{if(el.name)o[el.name]=el.value.trim()});
   o.valor=num(o.valor);o.recebido=num(o.recebido)||0;o.comissao_pct=num(o.comissao_pct);o.sinal=num(o.sinal);o.uf=(o.uf||'').toUpperCase();if(editId)o.id=editId;
   o.plano=PL.tipo?JSON.stringify(PL):'';o.recebimentos=RC.length?JSON.stringify(RC):'';if(RC.length)o.recebido=Math.round(RC.reduce((a,r)=>a+(+r.valor||0),0)*100)/100;return o}
 function prev(){const c=calc(lerForm());
@@ -440,7 +467,7 @@ ef.addEventListener('submit',async e=>{e.preventDefault();const m=document.getEl
   catch(err){m.innerHTML='<span class="neg">Não salvou ('+esc(err.message)+'). Tente de novo.</span>'}
   bt.disabled=false});
 </script>
-<script src="../lbchat.js?v=mwzd6a78"></script>
+<script src="../lbchat.js?v=mxdjkbfy"></script>
 <script>LBCHAT.auto(document.querySelector('main.wrap').firstElementChild,{base:'../',pagina:'Vendas',exemplo:'quantos shows vendi este mês?'})</script>
 </body>
 </html>
