@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Lucas Barros · Relatório financeiro</title>
+<style>
+:root{--bg:#141218;--c1:#1C1922;--c2:#241F2C;--ln:#2E2A36;--tx:#F2EFF5;--sub:#B8B3C3;--mut:#8A8496;--pk:#CF1D51;--pk2:#FF8FA8;--gr:#5FD39A;--am:#F2B84B;--bl:#7FA8FF;--vi:#B79CFF}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--ln);padding-bottom:16px;margin-bottom:8px}
+header img{height:40px}h1{font-size:20px;margin:0;letter-spacing:.3px}header .s{color:var(--sub);font-size:13px}
+h2{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;margin:34px 0 12px;color:var(--sub);display:flex;align-items:center;gap:10px}
+h2 b{color:var(--pk2)}h2:after{content:"";flex:1;height:1px;background:var(--ln)}
+h3{font-size:15px;margin:22px 0 10px}
+.grid{display:grid;gap:10px}.g5{grid-template-columns:repeat(5,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){header{flex-direction:column;align-items:flex-start;gap:8px}header img{height:30px}.show .nums{grid-template-columns:1fr 1fr}.g5{grid-template-columns:1fr 1fr}.g5 .card:last-child{grid-column:1/-1}.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:13px 14px}
+.k .l{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}.k .v{font-size:22px;font-weight:750;margin-top:3px;white-space:nowrap}.k .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+.pos{color:var(--gr)}.neg{color:var(--pk2)}.am{color:var(--am)}.mut{color:var(--mut)}.sub{color:var(--sub)}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;background:var(--c1)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);text-align:left;background:var(--c2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}tfoot td{font-weight:700;background:var(--c2)}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--ln);color:var(--sub);white-space:nowrap;margin-left:4px}
+.pill.din{border-color:#5B4A8A;color:var(--vi)}.pill.pk{border-color:#6B2238;color:var(--pk2)}.pill.am{border-color:#6B5320;color:var(--am)}.pill.gr{border-color:#235A40;color:var(--gr)}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}.bar .nm{flex:0 0 42%;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{flex:1;height:10px;background:var(--c2);border-radius:6px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:6px}.bar .vl{flex:0 0 96px;text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chip{background:var(--c1);border:1px solid var(--ln);color:var(--sub);border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--pk);border-color:var(--pk);color:#fff}
+input.q{background:var(--c1);border:1px solid var(--ln);color:var(--tx);border-radius:20px;padding:6px 12px;font-size:13px;min-width:200px}
+.btn{display:block;width:100%;background:var(--c2);border:1px solid var(--pk);color:var(--tx);border-radius:12px;padding:13px;font-size:15px;font-weight:650;cursor:pointer;margin:26px 0 0}
+.btn:hover{background:#2c1b26}.note{font-size:12.5px;color:var(--mut);margin:8px 2px 0}
+.show{background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.show .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.show .t b{font-size:15px}
+.show .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:12px;color:var(--mut)}.show .nums b{display:block;font-size:14.5px;color:var(--tx);font-variant-numeric:tabular-nums}
+details{margin-top:8px}summary{cursor:pointer;color:var(--pk2);font-size:13px}
+.day td{background:var(--c2);color:var(--sub);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:650}
+svg text{font-family:inherit}
+#erro{display:none;text-align:center;padding:80px 20px;color:var(--sub)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style></head><body>
+<div id="erro"><b>Link incompleto.</b><br>Peça o link completo a quem enviou.</div>
+<div class="w" id="app" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brk=v=>v==null?'—':(v<0?'−':'')+'R$ '+Math.round(Math.abs(v)).toLocaleString('pt-BR');
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],M3=MES.map(m=>m.slice(0,3));
+const mesN=k=>MES[+k.slice(5,7)-1]+' de '+k.slice(0,4),mes3=k=>M3[+k.slice(5,7)-1]+'/'+k.slice(2,4);
+const dd=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'',ddy=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const cls=v=>v<0?'neg':'pos';
+async function abre(){
+  const k=location.hash.slice(1);if(!k)throw 0;
+  const kb=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const f=await (await fetch('g.json',{cache:'no-store'})).json();
+  const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+  const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(f.iv)},key,b(f.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+/* grupos das saídas para o gestor (o extrato usa os nomes do app) */
+const GS=c=>{c=String(c||'');const l=c.toLowerCase();
+  if(/equipe e produ|show|videomaker/.test(l))return 'Equipe e produção dos shows';
+  if(/pró-labore|retirada/.test(l))return 'Pró-labore / retirada do Lucas';
+  if(/equipe fixa|fixo/.test(l))return 'Equipe fixa (Luiz e Lau)';
+  if(/diesel|transporte|viage|ônibus|onibus|freio|tacóg/.test(l))return 'Ônibus, diesel e viagens';
+  if(/administr|contab|banco|imposto/.test(l))return 'Administrativo, contador e impostos';
+  if(/galp|aluguel/.test(l))return 'Galpão';
+  if(/classificar/.test(l))return 'A classificar (sem categoria)';
+  return c.replace(/ \(em dinheiro\)/,'')||'Outros'};
+const TE={cache:['Cachês de shows do mês','#5FD39A'],sinal:['Sinais de shows futuros','#7FA8FF'],atrasado:['Cachês atrasados (shows anteriores)','#F2B84B'],aident:['Cachês sem show confirmado','#FF8FA8'],aporte:['Aporte do sócio','#B79CFF'],outros:['Outras entradas','#8A8496']};
+function bars(l,cor){const mx=Math.max(...l.map(x=>Math.abs(x[1])),1);return l.map(([n,v,c])=>`<div class="bar"><span class="nm" title="${esc(n)}">${esc(n)}</span><span class="tr"><i style="width:${(Math.abs(v)/mx*100).toFixed(1)}%;background:${c||cor}"></i></span><span class="vl">${brk(Math.abs(v))}</span></div>`).join('')}
+function linhaSvg(L,W=1000,H=260){ // saldo dia a dia
+  if(!L.length)return'';const t=d=>new Date(d+'T12:00').getTime(),x0=t(L[0].d),x1=Math.max(t(L[L.length-1].d),x0+864e5);
+  const P=46,B=26,mn=Math.min(0,...L.map(l=>l.s)),mxv=Math.max(...L.map(l=>l.s)),sp=(mxv-mn)||1;
+  const x=d=>P+(t(d)-x0)/(x1-x0)*(W-P-12),y=s=>12+(mxv-s)/sp*(H-B-24);
+  let g='',p='';L.forEach((l,i)=>{p+=(i?'L':'M')+x(l.d).toFixed(1)+' '+y(l.s).toFixed(1)});
+  for(let i=0;i<=4;i++){const v=mn+sp*i/4;g+=`<line x1="${P}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#2E2A36"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A8496">${Math.round(v/1000)}k</text>`}
+  if(mn<0)g+=`<line x1="${P}" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="#FF8FA8" stroke-dasharray="4 4"/>`;
+  const ms=[...new Set(L.map(l=>l.d.slice(0,7)))];ms.forEach(m=>{const d=t(m+'-01')<x0?L[0].d:m+'-01';if(t(d)<=x1)g+=`<text x="${x(d)}" y="${H-6}" text-anchor="start" font-size="11.5" fill="#B8B3C3" font-weight="700" letter-spacing="1.5">${M3[+m.slice(5,7)-1].toUpperCase()}</text>`});
+  const f=L[L.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Saldo previsto dia a dia">${g}<path d="${p}" fill="none" stroke="#CF1D51" stroke-width="2.4"/>
+  <circle cx="${x(f.d)}" cy="${y(f.s)}" r="4" fill="${f.s<0?'#FF8FA8':'#5FD39A'}"/><text x="${x(f.d)-6}" y="${y(f.s)-9}" text-anchor="end" font-size="12.5" font-weight="700" fill="${f.s<0?'#FF8FA8':'#5FD39A'}">${dd(f.d)}: ${brk(f.s)}</text></svg>`}
+function colsSvg(M,W=1000,H=240){ // entradas x saídas por mês + linha do saldo final
+  const P=46,B=26,n=M.length,mx=Math.max(...M.map(m=>Math.max(m.ent||0,m.sai||0,m.fim||0)),1),cw=(W-P-10)/n,y=v=>12+(1-v/mx)*(H-B-24);
+  let g='';for(let i=0;i<=4;i++){const v=mx*i/4;g+=`<line x1="${P}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#2E2A36"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A8496">${Math.round(v/1000)}k</text>`}
+  let p='';M.forEach((m,i)=>{const x=P+i*cw,bw=Math.min(16,cw*.32);
+    g+=`<rect x="${x+cw/2-bw-1}" y="${y(m.ent||0)}" width="${bw}" height="${y(0)-y(m.ent||0)}" fill="#5FD39A" rx="2"><title>${mes3(m.k)} entrou ${brk(m.ent)}</title></rect>
+    <rect x="${x+cw/2+1}" y="${y(m.sai||0)}" width="${bw}" height="${y(0)-y(m.sai||0)}" fill="#FF8FA8" rx="2"><title>${mes3(m.k)} saiu ${brk(m.sai)}</title></rect>
+    <text x="${x+cw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#B8B3C3">${M3[+m.k.slice(5,7)-1]}</text>`;
+    p+=(i?'L':'M')+(x+cw/2).toFixed(1)+' '+y(Math.max(0,m.fim||0)).toFixed(1)});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Entradas e saídas por mês">${g}<path d="${p}" fill="none" stroke="#7FA8FF" stroke-width="2.2"/></svg>
+  <div class="legend"><span><i style="background:#5FD39A"></i>Entradas</span><span><i style="background:#FF8FA8"></i>Saídas</span><span><i style="background:#7FA8FF"></i>Saldo no fim do mês (conta + espécie)</span></div>`}
+function extratoHtml(movs,id){
+  return `<div class="chips" id="${id}f"><button class="chip on" data-f="">Tudo</button><button class="chip" data-f="e">Entradas</button><button class="chip" data-f="s">Saídas</button><button class="chip" data-f="c">Só conta</button><button class="chip" data-f="d">Só espécie</button><input class="q" placeholder="Buscar nome, categoria, show…" id="${id}q"></div><div class="tw"><table><thead><tr><th>Quem</th><th>Categoria · show</th><th class="n">Valor</th></tr></thead><tbody id="${id}b"></tbody></table></div>`}
+function ligaExtrato(movs,id){let F='',Q='';const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const draw=()=>{let l=movs.filter(m=>(F===''||(F==='e'&&m.v>0)||(F==='s'&&m.v<0)||(F==='c'&&m.m!=='dinheiro')||(F==='d'&&m.m==='dinheiro'))&&(!Q||nz(m.q+' '+m.c+' '+m.s+' '+m.o).includes(Q)));
+    let h='',dia='';l.forEach(m=>{if(m.d!==dia){dia=m.d;h+=`<tr class="day"><td colspan="3">${ddy(m.d)}</td></tr>`}
+      h+=`<tr><td>${esc(m.q)}${m.m==='dinheiro'?'<span class="pill din">espécie</span>':''}${m.o?`<div class="mut" style="font-size:12px">${esc(m.o)}</div>`:''}</td><td class="sub">${esc(m.c)}${m.s?`<div class="mut" style="font-size:12px">${esc(m.s)}</div>`:''}</td><td class="n ${m.v<0?'':'pos'}">${brl(m.v)}</td></tr>`});
+    const te=l.filter(m=>m.v>0).reduce((a,m)=>a+m.v,0),ts=l.filter(m=>m.v<0).reduce((a,m)=>a+m.v,0);
+    $('#'+id+'b').innerHTML=(h||'<tr><td colspan="3" class="mut">Nada com esse filtro.</td></tr>')+`<tr class="day"><td colspan="2">${l.length} lançamentos · entradas ${brl(te)} · saídas ${brl(ts)}</td><td class="n">${brl(te+ts)}</td></tr>`};
+  $('#'+id+'f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;$('#'+id+'f').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()});
+  $('#'+id+'q').addEventListener('input',e=>{Q=nz(e.target.value);draw()});draw()}
+function showCard(s){const mg=s.valor?Math.round((s.lucro||0)/s.valor*100):null,b=s.b;
+  return `<div class="show"><div class="t"><b>${dd(s.d)} · ${esc(s.n)}</b><span class="mut" style="font-size:12.5px">${esc(s.l)}${s.colab?'<span class="pill pk">show próprio</span>':''}</span></div>
+  <div class="nums"><div>Cachê<b>${brk(s.valor)}</b></div><div>Recebido<b class="${s.falta>0?'am':''}">${brk(s.rec)}</b></div><div>Custo<b>${brk(s.gasto)}</b></div><div>Lucro<b class="${cls(s.lucro||0)}">${brk(s.lucro)}${mg!=null?` <span class="mut" style="font-size:11.5px">${mg}%</span>`:''}</b></div></div>
+  ${s.falta>0?`<div class="note am">Falta receber ${brl(s.falta)}${s.obs?' · '+esc(s.obs):''}</div>`:''}
+  ${b?`<details><summary>Borderô: equipe ${brk(b.tot.equipe)} · itens ${brk(b.tot.itens)}${b.tot.diesel?' · diesel '+brk(b.tot.diesel):''}</summary><div class="tw" style="margin-top:8px"><table><tbody>
+   ${b.equipe.map(e=>`<tr><td>${esc(e.n)}</td><td class="sub">${esc(e.f)}</td><td class="n">${brl(e.v)}</td></tr>`).join('')}
+   ${b.itens.map(e=>`<tr><td>${esc(e.n)}</td><td class="sub">item</td><td class="n">${brl(e.v)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td colspan="2">Total do borderô</td><td class="n">${brl(b.tot.gasto)}</td></tr></tfoot></table></div></details>`:''}</div>`}
+function render(G){
+  const f=G.foco,est=G.est,T=G.temporada;
+  const ent=f.movs.filter(m=>m.v>0),sai=f.movs.filter(m=>m.v<0);
+  const gs={};sai.forEach(m=>{const g=GS(m.c);gs[g]=(gs[g]||0)+m.v});
+  const gsl=Object.entries(gs).sort((a,b)=>a[1]-b[1]).map(([n,v])=>[n,v,'#FF8FA8']);
+  const etl=Object.entries(f.ent_tipos).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[TE[k][0],v,TE[k][1]]);
+  const cx=f.movs.filter(m=>m.m==='dinheiro'),cxe=cx.filter(m=>m.v>0).reduce((a,m)=>a+m.v,0),cxs=cx.filter(m=>m.v<0).reduce((a,m)=>a-m.v,0);
+  const sh=f.shows,shl=sh.reduce((a,s)=>a+(s.lucro||0),0),shv=sh.reduce((a,s)=>a+(s.valor||0),0);
+  const em=est.meses,pm=em.find(m=>m.tipo==='parcial');
+  const prox=est.prox,proxV=prox.reduce((a,s)=>a+(s.valor||0),0),proxR=prox.reduce((a,s)=>a+(s.rec||0),0);
+  const ca=est.contas.filter(c=>!c.fora),atr=ca.filter(c=>c.atras);
+  const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const foraEst=k=>{const l=prox.filter(s=>s.d.slice(0,7)===k&&(s.valor||0)>(s.rec||0)&&!est.linha.some(x=>nz(x.t).includes(nz(s.n))));
+    return l.length?`<div class="s am" style="margin-top:4px">Fora da conta: ${l.map(s=>esc(s.n)+' '+dd(s.d)+' (falta '+brk(s.valor-s.rec)+', sem custo de equipe lançado)').join(' · ')}</div>`:''};
+  let h=`<header><img src="../../logo.png" alt="Lucas Barros" onerror="this.remove()"><div><h1>Relatório financeiro · ${mesN(f.k)}</h1>
+   <div class="s">${esc(G.conta)} · extrato conferido até ${ddy(G.ext_ate)} · conta + dinheiro em espécie · atualizado em ${ddy(G.atualizado)}</div></div></header>`;
+  /* ---------- MÊS ---------- */
+  h+=`<h2>O mês · <b>${mesN(f.k)}</b></h2><div class="grid g5">
+   <div class="card k"><div class="l">Começou com</div><div class="v">${brk(f.ini)}</div><div class="s">em 01/${f.k.slice(5,7)}</div></div>
+   <div class="card k"><div class="l">Entrou</div><div class="v pos">${brk(f.ent)}</div><div class="s">${ent.length} lançamentos</div></div>
+   <div class="card k"><div class="l">Saiu</div><div class="v neg">${brk(f.sai)}</div><div class="s">${sai.length} lançamentos</div></div>
+   <div class="card k"><div class="l">Resultado</div><div class="v ${cls(f.res)}">${f.res>0?'+':''}${brk(f.res)}</div><div class="s">${f.ent?Math.round(f.res/f.ent*100):0}% do que entrou</div></div>
+   <div class="card k"><div class="l">Terminou com</div><div class="v">${brk(f.fim)}</div><div class="s">conta ${brk(f.fim_conta)} · espécie ${brk(f.fim_maos)}</div></div></div>
+   <div class="grid g2" style="margin-top:10px"><div class="card"><h3 style="margin:0 0 6px">De onde veio</h3>${bars(etl)}</div>
+   <div class="card"><h3 style="margin:0 0 6px">Para onde foi</h3>${bars(gsl)}</div></div>
+   ${cx.length?`<p class="note">Dinheiro em espécie (fora da conta) no mês: entrou ${brl(cxe)}, saiu ${brl(cxs)}. ${f.ent_tipos.aporte?` O aporte do sócio (${brl(f.ent_tipos.aporte)}) foi entregue em espécie ao Lucas e abatido do pró-labore: aparece como entrada e como saída em espécie.`:''}</p>`:''}`;
+  h+=`<h3>Shows do mês <span class="mut" style="font-weight:400;font-size:13px">· ${sh.length} shows · cachês ${brk(shv)} · lucro ${brk(shl)}</span></h3><div class="grid g3">${sh.map(showCard).join('')}</div>
+   <p class="note">Custo = borderô do show (equipe, itens, diesel e comissão). Lucro = cachê − custo, antes de impostos e dos fixos do mês.</p>`;
+  if(G.pend.length)h+=`<h3>Pontos em aberto <span class="mut" style="font-weight:400;font-size:13px">· esperando informação</span></h3><div class="tw"><table><thead><tr><th>Data</th><th>Quem</th><th>Situação</th><th class="n">Valor</th></tr></thead><tbody>
+   ${G.pend.map(m=>`<tr><td>${dd(m.d)}</td><td>${esc(m.q)}</td><td class="sub">${m.v>0?'Entrada de cachê: show ainda não confirmado':'Saída sem categoria'}${m.o?' · '+esc(m.o):''}</td><td class="n ${m.v>0?'pos':''}">${brl(m.v)}</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<h3>Extrato do mês</h3>${extratoHtml(f.movs,'em')}`;
+  /* ---------- TEMPORADA (oculta) ---------- */
+  const tm=T.meses.filter(m=>m.tipo==='fechado'),tE=tm.reduce((a,m)=>a+(m.ent||0),0),tS=tm.reduce((a,m)=>a+(m.sai||0),0);
+  const ts=T.shows.filter(s=>s.sit==='Realizado'),tsv=ts.reduce((a,s)=>a+(s.valor||0),0),tsl=ts.reduce((a,s)=>a+(s.lucro||0),0);
+  h+=`<button class="btn" id="vtemp">Ver a temporada inteira ▾</button><div id="temp" hidden>
+   <h2>A temporada · <b>${mes3(tm[0].k)} a ${mes3(tm[tm.length-1].k)}</b></h2>
+   <div class="grid g5"><div class="card k"><div class="l">Começou com</div><div class="v">${brk(tm[0].ini)}</div><div class="s">em 01/${tm[0].k.slice(5,7)}/${tm[0].k.slice(0,4)}</div></div>
+   <div class="card k"><div class="l">Entrou</div><div class="v pos">${brk(tE)}</div><div class="s">${tm.length} meses</div></div>
+   <div class="card k"><div class="l">Saiu</div><div class="v neg">${brk(tS)}</div><div class="s">média ${brk(tS/tm.length)}/mês</div></div>
+   <div class="card k"><div class="l">Shows realizados</div><div class="v">${ts.length}</div><div class="s">cachês ${brk(tsv)}</div></div>
+   <div class="card k"><div class="l">Lucro dos shows</div><div class="v ${cls(tsl)}">${brk(tsl)}</div><div class="s">${tsv?Math.round(tsl/tsv*100):0}% dos cachês</div></div></div>
+   <div class="card" style="margin-top:10px">${colsSvg(tm)}</div>
+   <h3>Mês a mês</h3><div class="tw"><table><thead><tr><th>Mês</th><th class="n">Começou</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Resultado</th><th class="n">Terminou</th></tr></thead><tbody>
+   ${tm.map(m=>`<tr><td><a href="#" data-mes="${m.k}" style="color:var(--pk2)">${mes3(m.k)}</a></td><td class="n">${brk(m.ini)}</td><td class="n pos">${brk(m.ent)}</td><td class="n">${brk(m.sai)}</td><td class="n ${cls(m.res)}">${brk(m.res)}</td><td class="n">${brk(m.fim)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td></td><td class="n">${brk(tE)}</td><td class="n">${brk(tS)}</td><td class="n ${cls(tE-tS)}">${brk(tE-tS)}</td><td></td></tr></tfoot></table></div>
+   <p class="note">Toque no mês para ver o extrato dele.</p><div id="tmes"></div>
+   <h3>Shows da temporada</h3><div class="tw"><table><thead><tr><th>Data</th><th>Show</th><th>Situação</th><th class="n">Cachê</th><th class="n">Custo</th><th class="n">Lucro</th></tr></thead><tbody>
+   ${T.shows.map(s=>`<tr><td>${ddy(s.d)}</td><td>${esc(s.n)}<div class="mut" style="font-size:12px">${esc(s.l)}</div></td><td class="sub">${esc(s.sit)}${s.colab?'<span class="pill pk">próprio</span>':''}</td><td class="n">${brk(s.valor)}</td><td class="n">${brk(s.gasto)}</td><td class="n ${s.lucro==null?'':cls(s.lucro)}">${brk(s.lucro)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  /* ---------- ESTIMATIVA ---------- */
+  h+=`<h2>Estimativa · <b>até ${mes3(em[em.length-1].k)}</b></h2><div class="grid g${Math.min(3,em.length+1)}">
+   <div class="card k"><div class="l">Saldo conferido hoje</div><div class="v">${brk(G.saldo.conta+G.saldo.maos)}</div><div class="s">conta ${brk(G.saldo.conta)} · espécie ${brk(G.saldo.maos)} (${ddy(G.ext_ate)})</div></div>
+   ${em.map(m=>`<div class="card k"><div class="l">Fim de ${MES[+m.k.slice(5,7)-1]}</div><div class="v ${cls(m.fim)}">${brk(m.fim)}</div>
+     <div class="s">entra ${brk(m.ent)}${m.aporte?' (c/ aporte '+brk(m.aporte)+')':''} · sai ${brk(m.sai)}</div>${foraEst(m.k)}</div>`).join('')}</div>
+   <div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px">Saldo previsto dia a dia</h3>${linhaSvg(est.linha)}
+   <p class="note">Começa no saldo conferido e soma o que está previsto: cachês a receber, equipe dos shows, fixos e contas. O que já venceu e não foi pago entra no fim do mês.</p></div>
+   <h3>Shows marcados <span class="mut" style="font-weight:400;font-size:13px">· ${prox.length} shows · ${brk(proxV)} em cachês · ${brk(proxR)} já recebidos</span></h3>
+   <div class="tw"><table><thead><tr><th>Data</th><th>Show</th><th>Situação</th><th class="n">Cachê</th><th class="n">Recebido</th><th class="n">Falta</th></tr></thead><tbody>
+   ${prox.map(s=>`<tr><td>${ddy(s.d)}</td><td>${esc(s.n)}<div class="mut" style="font-size:12px">${esc(s.c)}${s.t?' · '+esc(s.t):''}</div></td><td><span class="pill ${s.st==='Confirmado'?'gr':'am'}">${esc(s.st)}</span></td><td class="n">${brk(s.valor)}</td><td class="n">${brk(s.rec)}</td><td class="n am">${brk(Math.max(0,(s.valor||0)-(s.rec||0)))}</td></tr>`).join('')}</tbody></table></div>
+   <h3>Contas em aberto <span class="mut" style="font-weight:400;font-size:13px">· ${brk(ca.reduce((a,c)=>a+c.v,0))}${atr.length?` · ${atr.length} vencida(s)`:''}</span></h3>
+   <div class="tw"><table><thead><tr><th>Vencimento</th><th>Conta</th><th class="n">Valor</th></tr></thead><tbody>
+   ${est.contas.map(c=>`<tr><td>${ddy(c.d)}${c.atras?'<span class="pill pk">vencida</span>':''}</td><td>${esc(c.n)}${c.para&&c.para!==c.n?`<div class="mut" style="font-size:12px">${esc(c.para)}</div>`:''}${c.fora?'<span class="pill">fora da estimativa</span>':''}</td><td class="n">${brl(c.v)}</td></tr>`).join('')}</tbody></table></div>
+   ${est.riscos.length?`<h3>Atenção</h3><div class="card">${est.riscos.map(r=>`<p style="margin:4px 0" class="sub">• ${esc(r)}</p>`).join('')}</div>`:''}
+   ${G.depois.movs.length?`<h3>Depois do mês, até ${ddy(G.ext_ate)}</h3>${extratoHtml(G.depois.movs,'ed')}`:''}
+   <p class="note" style="margin-top:28px">Fonte: extrato Sicredi (PDF) conferido linha a linha com o saldo do banco, planilha de caixa em espécie e borderôs dos shows. Shows à frente vêm da agenda de vendas.</p>`;
+  $('#app').innerHTML=h;$('#app').hidden=false;
+  ligaExtrato(f.movs,'em');if(G.depois.movs.length)ligaExtrato(G.depois.movs,'ed');
+  $('#vtemp').onclick=()=>{const t=$('#temp'),a=t.hidden;t.hidden=!a;$('#vtemp').textContent=a?'Esconder a temporada ▴':'Ver a temporada inteira ▾';if(a)t.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#temp').addEventListener('click',e=>{const a=e.target.closest('[data-mes]');if(!a)return;e.preventDefault();const k=a.dataset.mes,l=T.movs.filter(m=>m.d.slice(0,7)===k);
+    $('#tmes').innerHTML=`<h3>Extrato de ${mesN(k)}</h3>${extratoHtml(l,'tx')}`;ligaExtrato(l,'tx');$('#tmes').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+abre().then(render).catch(()=>{$('#erro').style.display='block'});
+</script></body></html>
