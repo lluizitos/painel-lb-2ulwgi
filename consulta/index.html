@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Consulta de pagamento · Lucas Barros</title><style>
+body{margin:0;background:#141218;color:#F3F1F6;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:40px 18px}
+main{width:100%;max-width:460px}h1{font-size:22px;margin:0 0 4px}p{color:#B8B3C3;font-size:14px;line-height:1.5;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;background:#1E1C24;border:1px solid #2E2B36;border-radius:12px;padding:14px 16px;color:#F3F1F6;font:inherit;font-size:18px;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#CF1D51;color:#fff;font:inherit;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.r{margin-top:20px;background:#1E1C24;border:1px solid #2E2B36;border-radius:14px;padding:16px}.ok{color:#7BE0A4;font-weight:700;margin-bottom:10px}.no{color:#FF8FA8}
+.l{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #2E2B36;font-size:14px}.l span{color:#B8B3C3}.l b{text-align:right}
+small{display:block;color:#8d879a;margin-top:12px;font-size:12px;line-height:1.5}
+</style></head><body><main>
+<h1>Consulta de pagamento</h1>
+<p>Digite o código que está na declaração de pagamentos da Lucas Barros para ver o lançamento como ele aparece no extrato do banco.</p>
+<form id="f"><input id="c" placeholder="LB-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button>Consultar</button></form>
+<div id="out"></div>
+</main><script>
+const $=i=>document.getElementById(i),te=new TextEncoder();
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DB=null;
+async function consulta(cod){cod=cod.toUpperCase().replace(/[^A-Z0-9]/g,'');if(cod.startsWith('LB'))cod=cod.slice(2);
+  if(cod.length!==8){$('out').innerHTML='<div class="r no">Código incompleto. Ele tem o formato LB-XXXX-XXXX.</div>';return}
+  cod='LB-'+cod.slice(0,4)+'-'+cod.slice(4);$('c').value=cod;
+  try{DB=DB||await (await fetch('../consulta.json',{cache:'no-store'})).json()}catch(e){$('out').innerHTML='<div class="r no">Não consegui abrir a consulta agora. Tente de novo.</div>';return}
+  const e=DB[hex(await sha('i|'+cod)).slice(0,24)];
+  if(!e){$('out').innerHTML='<div class="r no">Código não encontrado. Confira as letras e números.</div>';return}
+  try{const k=await crypto.subtle.importKey('raw',await sha('k|'+cod),'AES-GCM',false,['decrypt']);
+    const x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},k,b64(e.ct))));
+    const L=[['Tipo',x.tipo],['Data',x.data],['Valor','R$ '+x.valor],['Recebedor',x.recebedor],['CPF do recebedor',x.doc],['Pago pela',x.conta],['Referente a',x.referente],['Saldo da conta após o Pix','R$ '+x.saldo],['Origem dos dados',x.extrato]];
+    $('out').innerHTML=`<div class="r"><div class="ok">✓ Pagamento encontrado · ${esc(cod)}</div>${L.map(([a,b])=>`<div class="l"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}<small>Dados copiados do extrato da conta da empresa. Esta consulta confirma o lançamento registrado pela Lucas Barros; não é comprovante emitido pelo banco.</small></div>`}
+  catch(err){$('out').innerHTML='<div class="r no">Código não confere.</div>'}}
+$('f').onsubmit=ev=>{ev.preventDefault();consulta($('c').value)};
+if(location.hash.length>3)consulta(decodeURIComponent(location.hash.slice(1)));
+</script></body></html>
