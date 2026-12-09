@@ -244,12 +244,13 @@ label input,label select,label textarea{display:block;width:100%;margin-top:4px;
     <label class="w">Chave PIX<input name="pix"></label>
     <label>Telefone<input name="telefone" inputmode="tel"></label>
     <label>Carro (placa e modelo)<input name="carro"></label>
+    <label class="w">Dados para transferência (TED)<textarea name="transf" rows="4" placeholder="Banco · Agência · Conta (corrente/poupança) · Titular · CPF/CNPJ do titular"></textarea></label>
   </div>
   <div id="pm_msg" class="note"></div>
   <div class="acts" style="justify-content:space-between"><button type="button" class="btn dg" id="pm_del">Excluir</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="pm_x">Cancelar</button><button type="submit" class="btn pkb">Salvar</button></span></div>
 </form></div>
 
-<script src="../lb.js?v=mxgioyy4"></script>
+<script src="../lb.js?v=mxgj0ijo"></script>
 <script>
 const brl=v=>v==null||isNaN(v)?'—':(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
 const brl2=v=>v==null||isNaN(v)?'—':'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -597,15 +598,15 @@ $('dp_cp').onclick=e=>{lerDp();const t=dTot(DP);copiar(`🧾 *${DP.titulo}* (${d
 /* ---------- pessoas (banco LB Lista de Equipe) ---------- */
 function renderPes(){const q=$('pbusca').value.trim();const l=q?achar(q):PES.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
   $('pinfo').textContent=`${PES.length} pessoas${LOCAL?' · alterações ficam neste aparelho até ligar a planilha':' · editando direto a LB Lista de Equipe'}`;
-  $('lpes').innerHTML=l.map(p=>`<div class="card sc" data-pe="${esc(p.id)}" style="cursor:pointer"><div class="t"><b>${esc(p.nome)}</b><span>${p.apelido?esc(p.apelido)+' · ':''}${p.doc?'CPF/doc '+esc(doc11(p.doc)):'sem documento'}</span><span style="display:block">${p.pix?'PIX '+esc(p.pix):'<span class="pk">sem PIX</span>'}${p.carro?' · 🚗 '+esc(p.carro):''}${p.telefone?' · '+esc(p.telefone):''}</span></div><span class="btn sm">Editar</span></div>`).join('')||'<div class="empty">Ninguém com esse nome. Use "+ Pessoa".</div>'}
+  $('lpes').innerHTML=l.map(p=>`<div class="card sc" data-pe="${esc(p.id)}" style="cursor:pointer"><div class="t"><b>${esc(p.nome)}</b><span>${p.apelido?esc(p.apelido)+' · ':''}${p.doc?'CPF/doc '+esc(doc11(p.doc)):'sem documento'}</span><span style="display:block">${p.pix?'PIX '+esc(p.pix):'<span class="pk">sem PIX</span>'}${p.carro?' · 🚗 '+esc(p.carro):''}${p.telefone?' · '+esc(p.telefone):''}${p.transf?' · 🏦 transferência':''}</span></div><span class="btn sm">Editar</span></div>`).join('')||'<div class="empty">Ninguém com esse nome. Use "+ Pessoa".</div>'}
 $('pbusca').addEventListener('input',renderPes);
 $('lpes').onclick=e=>{const c=e.target.closest('[data-pe]');if(c)abrirPes(PES.find(p=>p.id===c.dataset.pe))};
 $('pnova').onclick=()=>abrirPes({});
 let pesCb=null,pesAt=null;const pf=$('pf');
-function abrirPes(p,cb){pesAt=p&&p.id?p:null;pesCb=cb||null;pf.reset();['nome','apelido','doc','pix','telefone','carro'].forEach(k=>pf[k].value=(p&&p[k])||'');
+function abrirPes(p,cb){pesAt=p&&p.id?p:null;pesCb=cb||null;pf.reset();['nome','apelido','doc','pix','telefone','carro','transf'].forEach(k=>pf[k].value=(p&&p[k])||'');
   $('pm_t').textContent=pesAt?'Editar pessoa':'Nova pessoa';$('pm_del').style.display=pesAt?'':'none';$('pm_msg').textContent='';$('pm').classList.add('open');setTimeout(()=>pf.nome.focus(),50)}
 $('pm_x').onclick=()=>$('pm').classList.remove('open');
-pf.addEventListener('submit',async e=>{e.preventDefault();const x={};['nome','apelido','doc','pix','telefone','carro'].forEach(k=>x[k]=pf[k].value.trim());if(pesAt)x.id=pesAt.id;
+pf.addEventListener('submit',async e=>{e.preventDefault();const x={};['nome','apelido','doc','pix','telefone','carro','transf'].forEach(k=>x[k]=pf[k].value.trim());if(pesAt)x.id=pesAt.id;
   if(!x.nome){$('pm_msg').innerHTML='<span class="neg">Informe o nome.</span>';return}
   const dup=!pesAt&&x.doc&&PES.find(p=>p.doc&&p.doc.replace(/\D/g,'')===x.doc.replace(/\D/g,''));if(dup&&!confirm('Já existe '+dup.nome+' com esse documento. Cadastrar mesmo assim?'))return;
   $('pm_msg').textContent='Salvando…';
@@ -628,7 +629,7 @@ $('cj_salvar').onclick=()=>{CFG.base=$('cj_base').value.trim()||'Divinópolis, M
   store.set('lb_bord_cfg',JSON.stringify({base:CFG.base,onibus_kml:CFG.onibus_kml,diesel_preco:CFG.diesel_preco,adicional_pct:CFG.adicional_pct,gasolina_preco:CFG.gasolina_preco,veiculos:CFG.veiculos}));
   $('cj_msg').textContent='Salvo neste aparelho.';setTimeout(()=>$('cj_msg').textContent='',2500)};
 </script>
-<script src="../lbchat.js?v=mxgioyy4"></script>
+<script src="../lbchat.js?v=mxgj0ijo"></script>
 <script>LBCHAT.auto(document.querySelector('main.wrap').firstElementChild,{base:'../',pagina:'Borderôs',exemplo:'quanto gastei de diesel em outubro?'})</script>
 </body>
 </html>

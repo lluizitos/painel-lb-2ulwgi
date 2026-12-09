@@ -24,7 +24,7 @@
   async function slotId(pagina, u) {
     return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lb|' + pagina + '|' + norm(u)))).slice(0, 20);
   }
-  const BUILD = 'mxgioyy4';
+  const BUILD = 'mxgj0ijo';
   function versao(base) { // site publicado mais novo que esta página (cache do celular/GitHub)? recarrega uma vez com ?v=nova
     fetch(base + 'versao.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
       if (!j.v || j.v === BUILD || BUILD.startsWith('__')) return;
@@ -84,14 +84,28 @@
     const ct = new Uint8Array(await r.arrayBuffer());
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(iv) }, LB.chave, ct);
   }
+  let MAIS = [];
+  function mais(el) { // menu das páginas secundárias (fixo na tela: a barra do topo rola para o lado e cortaria um menu comum)
+    let m = document.getElementById('lbmaism'); if (m) { m.remove(); return; }
+    m = document.createElement('div'); m.id = 'lbmaism'; const r = el.getBoundingClientRect();
+    m.style.cssText = `position:fixed;z-index:60;top:${r.bottom + 6}px;left:${Math.max(8, Math.min(r.left, innerWidth - 220))}px;min-width:200px;background:#1E1C24;border:1px solid #2E2B36;border-radius:14px;padding:6px;box-shadow:0 10px 30px #0008;font-family:inherit`;
+    m.innerHTML = MAIS.map(x => `<a href="${x.href}" style="display:block;padding:11px 14px;border-radius:10px;color:${x.on ? '#fff' : '#E7E3EE'};background:${x.on ? '#CF1D51' : 'transparent'};text-decoration:none;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">${x.nome}</a>`).join('');
+    document.body.appendChild(m);
+    setTimeout(() => { const f = e => { if (!m.contains(e.target)) { m.remove(); removeEventListener('click', f, true); removeEventListener('scroll', g, true); } }, g = () => { m.remove(); removeEventListener('click', f, true); removeEventListener('scroll', g, true); }; addEventListener('click', f, true); addEventListener('scroll', g, true); }, 0);
+  }
   let MENU = null; // última montagem do menu: o "Meu perfil" da API corrige as páginas liberadas sem esperar publicar
   function links(paginas, atual, base) {
     // menu só com as páginas do login; quem tem uma página só (ex.: artista) não vê menu, só o Sair
     MENU = { paginas: paginas.slice(), atual, base };
     const ps = semMenu(paginas) ? [] : ORDEM.filter(p => paginas.includes(p));
     const ag = !ehArt(paginas) || store.get('lb_menu_ag') === '1'; if (ehArt(paginas)) setTimeout(menuAg, 0);
-    return (ps.length > 1 ? (ag ? ps.concat('agenda') : ps) : []).map(p =>
-      `<a href="${hrefPg(p, paginas, base)}" class="${p === atual ? 'on' : ''}">${NOMES[p]}</a>`).join('') +
+    const todas = ps.length > 1 ? (ag ? ps.concat('agenda') : ps) : [];
+    /* 09/12: só as páginas principais à vista; as outras num botão "Mais" (evita a barra comprida) */
+    const PRINC = ['artista', 'socio', 'admin', 'bordero', 'vendas', 'metas', 'agenda'];
+    const pri = PRINC.filter(p => todas.includes(p)), sec = todas.filter(p => !PRINC.includes(p));
+    const a = p => `<a href="${hrefPg(p, paginas, base)}" class="${p === atual ? 'on' : ''}">${NOMES[p]}</a>`;
+    MAIS = sec.map(p => ({ href: hrefPg(p, paginas, base), nome: NOMES[p], on: p === atual }));
+    return pri.map(a).join('') + (sec.length === 1 ? a(sec[0]) : sec.length ? `<a href="#" class="lbmais${sec.includes(atual) ? ' on' : ''}" onclick="LB.mais(this);return false">${sec.includes(atual) ? NOMES[atual] : 'Mais'} ▾</a>` : '') +
       `<a href="#" class="lbav" onclick="LB.perfil();return false" title="Meu perfil" aria-label="Meu perfil"></a>` + (setTimeout(carregar, 0), '');
   }
   /* opção do Admin: Agenda no menu do Lucas (vale a partir da próxima página aberta) */
@@ -415,7 +429,7 @@
     const leg = `<div class="lbg-leg">${series.filter(s => s.nome).map(s => `<span><i style="${s.tipo === 'linha' ? `background:${s.cor};border-radius:99px;height:3px;vertical-align:3px;width:14px` : s.tipo === 'contorno' ? `background:transparent;border:1.5px solid ${s.cor}` : `background:${s.cor}`}"></i>${es(s.nome)}${s.hoje ? ` <b>${es(s.hoje)}</b>` : ''}</span>`).join('')}${o.media ? `<span><i style="background:#F2B66B;border-radius:99px;height:3px;vertical-align:3px;width:14px"></i>Média de 3 meses</span>` : ''}</div>`;
     return `<div class="lbg${o.plano ? ' plano' : ''}">${o.semLeg ? '' : leg}<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg><div class="lbg-tip">${es(o.dica || 'Toque numa barra para ver os valores.')}</div></div>`;
   }
-  window.LB = { ponteRec, cofreExtra, entrar, links, menuLogado, anexo, sair, perfil, norm, store, NOMES, pg, pgx, grafico };
+  window.LB = { mais, ponteRec, cofreExtra, entrar, links, menuLogado, anexo, sair, perfil, norm, store, NOMES, pg, pgx, grafico };
 
   /* "Ver mais": toda lista longa (.list) e todo grupo de borderô (.gp) mostra só os primeiros itens.
      Limite: data-max no elemento (padrão 5 em listas, 4 em grupos). data-max="0" desliga. */

@@ -360,9 +360,9 @@ body:not([data-s=fin]) #ult,body:not([data-s=fin]) #fprox{display:none}
 </div>
 <div id="bd"><div class="sh" id="bds"></div></div>
 </div>
-<script src="../lb.js?v=mxgioyy4"></script>
-<script src="../lbmetas.js?v=mxgioyy4"></script>
-<script src="../lbchat.js?v=mxgioyy4"></script>
+<script src="../lb.js?v=mxgj0ijo"></script>
+<script src="../lbmetas.js?v=mxgj0ijo"></script>
+<script src="../lbchat.js?v=mxgj0ijo"></script>
 <script>
 const SV=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={al:SV('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),ok:SV('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')};
@@ -627,6 +627,10 @@ const PGM3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','d
 const pgLimpa=x=>String(x||'').replace(/\s*\((nubank|picpay|inter|banco c6)\)\s*$/i,'').replace(/\s+(Inter|Banco c6)$/i,'').trim();
 const pgBanco=(d,m)=>{const t=String(d).trim();return `<div class="pxk pxt"><small>${/boleto/i.test(m||'')?'BOLETO':'TRANSFERÊNCIA'}</small><b>${esc(t).replace(/\n/g,'<br>')}</b><button class="cp" data-cp="${esc(t)}">Copiar dados</button></div>`};
 const pgPaga=(pix,dados,m)=>dados?pgBanco(dados,m):pgPix(pix);
+/* 09/12: dados de transferência = os do pagamento (Admin) ou, se faltar, os do cadastro da pessoa (Borderôs → Pessoas → "Dados para transferência") */
+const transfDe=g=>{if(g.meio==='Pix'||g.meio==='Dinheiro')return'';const d=String(g.dados||'').trim();if(d)return d;
+  const n=LB.norm((g.nome||'')+' '+(g.descricao||'')),P=(typeof PESS!=='undefined'?PESS:[]).filter(q=>String(q.transf||'').trim());
+  const q=P.find(q=>q.id===g.pessoa)||P.find(q=>{const k=LB.norm(q.nome);return n.includes(k)||(q.apelido&&n.includes(LB.norm(q.apelido)))||n.includes(k.split(' ').slice(0,2).join(' '))});return q?String(q.transf).trim():''};
 const pgPix=x=>x?`<div class="pxk"><small>PIX</small><b>${esc(pgLimpa(x))}</b><button class="cp" data-cp="${esc(pgLimpa(x))}">Copiar PIX</button></div>`:'<div class="pxk sem">Sem PIX no cadastro</div>';
 function pgResumo(tot,vtot,n,ate,nad){const fut=Math.max(0,tot-vtot);
   return `<div class="prz"><div class="l">Falta pagar</div><div class="v">${brl(tot)}</div>
@@ -663,7 +667,7 @@ function renderPagar(){const pode=!!API,B={},C=[];let NAD=0;
     const x=grp(b);x.tot+=+t.valor;x.it.push({b,e:{funcao:'item: '+(t.desc||''),pessoa:t.pessoa},item:j,nome:t.para,pix:pixDe(t.pessoa,t.para,t.pix),f:+t.valor,ps:[{k:'item',n:t.desc||'item',v:+t.valor}],d:dI,fut:dI>HOJE})}));
   Object.entries(DSPB).filter(([k,b])=>bvis(k,b)).map(x=>x[1]).forEach(b=>(b.itens||[]).forEach((t,j)=>{if(t.status==='Pago'||!(+t.valor>0))return;const dI=t.pag_em||b.data; // 27/11: borderô de despesa igual ao do show
     const x=grp(b);x.desp=1;x.show=b.titulo||'Despesa';x.tot+=+t.valor;x.it.push({b,e:{funcao:t.desc||''},item:j,nome:t.fornecedor||t.desc||'Despesa',pix:pixDe('',t.fornecedor,''),f:+t.valor,ps:[{k:'item',n:t.desc||'item',v:+t.valor}],d:dI,fut:dI>HOJE})}));
-  PAGS.filter(g=>g.ativo!=='não'&&g.direcao!=='entrada'&&g.ocultar!=='sim').forEach(g=>LB.pgx.ocorr(g,fimMes).filter(o=>!o.pago&&o.falta>0.004&&(!pAdiado(g,o.ref)||(NAD++,false))).forEach(o=>C.push({g,o,d:o.data,f:o.falta,fut:o.data>HOJE,pix:pixDe(g.pessoa,g.nome,g.pix),dados:g.meio!=='Pix'&&g.meio!=='Dinheiro'&&String(g.dados||'').trim()?String(g.dados).trim():'',meio:g.meio})));
+  PAGS.filter(g=>g.ativo!=='não'&&g.direcao!=='entrada'&&g.ocultar!=='sim').forEach(g=>LB.pgx.ocorr(g,fimMes).filter(o=>!o.pago&&o.falta>0.004&&(!pAdiado(g,o.ref)||(NAD++,false))).forEach(o=>C.push({g,o,d:o.data,f:o.falta,fut:o.data>HOJE,pix:pixDe(g.pessoa,g.nome,g.pix),dados:transfDe(g),meio:g.meio})));
   Object.values(B).forEach(x=>{const ds=x.it.map(i=>i.d).sort();x.np=new Set(x.it.map(i=>i.e.pessoa||LB.norm(i.nome))).size;x.d=ds[ds.length-1];x.dmin=ds[0]});
   PGB=B;
   /* 27/11: mesma pessoa com mais de um pagamento (shows diferentes, borderô + avulso) → um quadro com a soma, para pagar tudo num PIX só */
@@ -681,14 +685,14 @@ function renderPagar(){const pode=!!API,B={},C=[];let NAD=0;
   document.getElementById('pgk').innerHTML=pgResumo(tot,vtot,L.length+PJ.reduce((a,x)=>a+x.it.length,0),fimMes,NAD);
   document.getElementById('pgl').innerHTML=(PJ.length?PJ.map(x=>pgJuntoCard(x,pode)).join(''):'')+(L.length?vm('pags',L.map(x=>x.h),8):'');document.getElementById('s_pags').hidden=!L.length; // 24/11: sem pendência, o bloco some
   renderAdiados(pode);if(PGPOP&&bd.classList.contains('open'))pgPop(PGPOP)}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-pgbd]');if(c){pgPop(c.dataset.pgbd);return}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-trf]');if(t){const b=document.querySelector(`[data-trfb="${CSS.escape(t.dataset.trf)}"]`);if(b)b.hidden=!b.hidden;return}const c=e.target.closest('[data-pgbd]');if(c){pgPop(c.dataset.pgbd);return}
   const a=e.target.closest('[data-pgball]');if(a){const x=PGB[a.dataset.pgball];if(x)marcarPago(x.it.filter(i=>!i.fut).map(i=>i.item!=null?{id:i.b.id,it:i.item,data:HOJE}:{id:i.b.id,i:i.i,partes:i.ps.map(p=>p.k),data:HOJE}),a,[])}});
 function renderAdiados(pode){const el=document.getElementById('pgad');const A=[],ate=(+HOJE.slice(0,4)+3)+HOJE.slice(4);
   PAGS.filter(g=>g.ativo!=='não'&&g.direcao!=='entrada').forEach(g=>{const ad=jso(g.adiados);if(!Object.keys(ad).length)return;
-    LB.pgx.ocorr(g,ate).filter(o=>ad[o.ref]&&!o.pago&&o.falta>0.004).forEach(o=>A.push({k:g.id+'|'+o.ref,data:o.data,desc:g.descricao||g.nome,nome:g.nome,v:o.falta}))});
+    LB.pgx.ocorr(g,ate).filter(o=>ad[o.ref]&&!o.pago&&o.falta>0.004).forEach(o=>A.push({k:g.id+'|'+o.ref,data:o.data,desc:g.descricao||g.nome,nome:g.nome,v:o.falta,tr:transfDe(g)}))});
   A.sort((a,b)=>a.data<b.data?-1:1);
   if(!A.length){el.innerHTML='';return}
-  el.innerHTML=`<button class="pxb" data-advt="1">${ADV?'Esconder adiados':'Ver pagamentos adiados ('+A.length+' · '+brl(A.reduce((s,x)=>s+x.v,0))+')'}</button>`+(ADV?`<div class="list" style="margin-top:8px">${A.map(x=>`<div class="r2"><div class="t"><b>${esc(x.desc)}</b><span>${x.nome&&x.nome!==x.desc?esc(x.nome)+' · ':''}vence ${ddmm(x.data)}</span></div><div class="v">${brl2(x.v)}</div>${pode?`<button class="cp" data-pgdes="${esc(x.k)}">desadiar</button>`:''}</div>`).join('')}</div>`:'')}
+  el.innerHTML=`<button class="pxb" data-advt="1">${ADV?'Esconder adiados':'Ver pagamentos adiados ('+A.length+' · '+brl(A.reduce((s,x)=>s+x.v,0))+')'}</button>`+(ADV?`<div class="list" style="margin-top:8px">${A.map(x=>`<div class="r2"><div class="t"><b>${esc(x.desc)}</b><span>${x.nome&&x.nome!==x.desc?esc(x.nome)+' · ':''}vence ${ddmm(x.data)}</span></div><div class="v">${brl2(x.v)}</div>${x.tr?`<button class="cp" data-trf="${esc(x.k)}">🏦 transferência</button>`:''}${pode?`<button class="cp" data-pgdes="${esc(x.k)}">desadiar</button>`:''}</div>${x.tr?`<div class="trfb" data-trfb="${esc(x.k)}" hidden style="margin:-4px 0 10px">${pgBanco(x.tr,'Transferência')}</div>`:''}`).join('')}</div>`:'')}
 async function adiar(pgk,sim,btn){const[id,ref]=pgk.split('|');if(!API)return;if(btn){btn.disabled=true;btn.textContent='…'}
   try{const r=await api({acao:'adiar_pagamento',id,ref,adiar:sim});PAGS=r.pagamentos;const y=scrollY;renderPagar();renderCal();scrollTo(0,y)}catch(e){if(btn){btn.disabled=false;btn.textContent='erro'}}}
 const MEIO_TXT={conta:'conta / PIX',dinheiro:'dinheiro'};
