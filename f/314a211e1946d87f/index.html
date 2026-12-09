@@ -70,17 +70,38 @@ const GS=c=>{c=String(c||'');const l=c.toLowerCase();
   return c.replace(/ \(em dinheiro\)/,'')||'Outros'};
 const TE={cache:['Cachês de shows do mês','#5FD39A'],sinal:['Sinais de shows futuros','#7FA8FF'],atrasado:['Cachês atrasados (shows anteriores)','#F2B84B'],aident:['Cachês sem show confirmado','#FF8FA8'],aporte:['Aporte do sócio','#B79CFF'],outros:['Outras entradas','#8A8496']};
 function bars(l,cor){const mx=Math.max(...l.map(x=>Math.abs(x[1])),1);return l.map(([n,v,c])=>`<div class="bar"><span class="nm" title="${esc(n)}">${esc(n)}</span><span class="tr"><i style="width:${(Math.abs(v)/mx*100).toFixed(1)}%;background:${c||cor}"></i></span><span class="vl">${brk(Math.abs(v))}</span></div>`).join('')}
-function linhaSvg(L,W=1000,H=260){ // saldo dia a dia
-  if(!L.length)return'';const t=d=>new Date(d+'T12:00').getTime(),x0=t(L[0].d),x1=Math.max(t(L[L.length-1].d),x0+864e5);
-  const P=46,B=26,mn=Math.min(0,...L.map(l=>l.s)),mxv=Math.max(...L.map(l=>l.s)),sp=(mxv-mn)||1;
+function linhaSvg(L,W=1000,H=260){ // saldo dia a dia (degrau: o saldo só muda quando entra/sai algo); clique fixa uma barra com os detalhes do dia
+  if(!L.length)return'';const t=d=>new Date(d+'T12:00').getTime();
+  const D=[];L.forEach(l=>{let u=D[D.length-1];if(!u||u.d!==l.d){u={d:l.d,s:l.s,its:[]};D.push(u)}u.s=l.s;u.its.push(l)});
+  const x0=t(D[0].d),x1=Math.max(t(D[D.length-1].d),x0+864e5);
+  const P=46,B=26,mn=Math.min(0,...D.map(l=>l.s)),mxv=Math.max(...D.map(l=>l.s)),sp=(mxv-mn)||1;
   const x=d=>P+(t(d)-x0)/(x1-x0)*(W-P-12),y=s=>12+(mxv-s)/sp*(H-B-24);
-  let g='',p='';L.forEach((l,i)=>{p+=(i?'L':'M')+x(l.d).toFixed(1)+' '+y(l.s).toFixed(1)});
+  let g='',p='';D.forEach((l,i)=>{p+=i?`H${x(l.d).toFixed(1)}V${y(l.s).toFixed(1)}`:`M${x(l.d).toFixed(1)} ${y(l.s).toFixed(1)}`});
   for(let i=0;i<=4;i++){const v=mn+sp*i/4;g+=`<line x1="${P}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#2E2A36"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A8496">${Math.round(v/1000)}k</text>`}
   if(mn<0)g+=`<line x1="${P}" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="#FF8FA8" stroke-dasharray="4 4"/>`;
-  const ms=[...new Set(L.map(l=>l.d.slice(0,7)))];ms.forEach(m=>{const d=t(m+'-01')<x0?L[0].d:m+'-01';if(t(d)<=x1)g+=`<text x="${x(d)}" y="${H-6}" text-anchor="start" font-size="11.5" fill="#B8B3C3" font-weight="700" letter-spacing="1.5">${M3[+m.slice(5,7)-1].toUpperCase()}</text>`});
-  const f=L[L.length-1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Saldo previsto dia a dia">${g}<path d="${p}" fill="none" stroke="#CF1D51" stroke-width="2.4"/>
-  <circle cx="${x(f.d)}" cy="${y(f.s)}" r="4" fill="${f.s<0?'#FF8FA8':'#5FD39A'}"/><text x="${x(f.d)-6}" y="${y(f.s)-9}" text-anchor="end" font-size="12.5" font-weight="700" fill="${f.s<0?'#FF8FA8':'#5FD39A'}">${dd(f.d)}: ${brk(f.s)}</text></svg>`}
+  const ms=[...new Set(D.map(l=>l.d.slice(0,7)))];ms.forEach(m=>{const d=t(m+'-01')<x0?D[0].d:m+'-01';if(t(d)<=x1)g+=`<text x="${x(d)}" y="${H-6}" text-anchor="start" font-size="11.5" fill="#B8B3C3" font-weight="700" letter-spacing="1.5">${M3[+m.slice(5,7)-1].toUpperCase()}</text>`});
+  D.forEach(l=>{g+=`<circle cx="${x(l.d)}" cy="${y(l.s)}" r="2.6" fill="#CF1D51"/>`});
+  const f=D[D.length-1];
+  window._LIN={D,x,y,W,H,P,B};
+  return `<p class="note" style="margin:0 0 6px">Toque ou clique no gráfico para fixar um dia e ver o que entra e sai nele.</p>
+  <svg id="lsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Saldo previsto dia a dia" style="cursor:crosshair;touch-action:manipulation">${g}<path d="${p}" fill="none" stroke="#CF1D51" stroke-width="2.4"/>
+  <circle cx="${x(f.d)}" cy="${y(f.s)}" r="4" fill="${f.s<0?'#FF8FA8':'#5FD39A'}"/><text x="${x(f.d)-6}" y="${y(f.s)-9}" text-anchor="end" font-size="12.5" font-weight="700" fill="${f.s<0?'#FF8FA8':'#5FD39A'}">${dd(f.d)}: ${brk(f.s)}</text>
+  <g id="lsel" style="display:none"><line id="lsl" y1="8" y2="${H-B}" stroke="#F2EFF5" stroke-width="1.5"/><circle id="lsc" r="5.5" fill="#F2EFF5" stroke="#CF1D51" stroke-width="2"/><rect id="lsr" height="22" rx="6" fill="#F2EFF5"/><text id="lst" font-size="12.5" font-weight="700" fill="#141218"></text></g>
+  <rect x="${P}" y="0" width="${W-P}" height="${H}" fill="transparent"/></svg><div id="ldet"></div>`}
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+function ligaLinha(){const Z=window._LIN,sv=$('#lsvg');if(!Z||!sv)return;
+  const fixa=i=>{const l=Z.D[i],X=Z.x(l.d),Y=Z.y(l.s),tx=dd(l.d)+' · '+brk(l.s);
+    $('#lsel').style.display='';$('#lsl').setAttribute('x1',X);$('#lsl').setAttribute('x2',X);$('#lsc').setAttribute('cx',X);$('#lsc').setAttribute('cy',Y);
+    const w=tx.length*7.4+16,lx=Math.min(Math.max(X-w/2,Z.P),Z.W-w-4);$('#lsr').setAttribute('x',lx);$('#lsr').setAttribute('y',2);$('#lsr').setAttribute('width',w);
+    $('#lst').setAttribute('x',lx+8);$('#lst').setAttribute('y',17);$('#lst').textContent=tx;
+    const ant=i?Z.D[i-1].s:null,its=l.its.filter(x=>x.v!=null||x.real);
+    $('#ldet').innerHTML=`<div class="tw" style="margin-top:10px"><table><thead><tr><th>${SEM[new Date(l.d+'T12:00').getDay()]} ${ddy(l.d)}</th><th class="n">Valor</th></tr></thead><tbody>
+      ${ant!=null?`<tr><td class="sub">Saldo antes</td><td class="n">${brl(ant)}</td></tr>`:''}
+      ${its.map(x=>`<tr><td>${esc(x.t)}${x.real?'<span class="pill gr">conferido</span>':''}</td><td class="n ${x.v>0?'pos':''}">${x.v!=null?brl(x.v):brl(x.s)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Saldo no fim do dia</td><td class="n ${cls(l.s)}">${brl(l.s)}</td></tr></tfoot></table></div>`};
+  sv.addEventListener('click',e=>{const r=sv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*Z.W;let b=0,bd=1e9;
+    Z.D.forEach((l,i)=>{const dx=Math.abs(Z.x(l.d)-X);if(dx<bd){bd=dx;b=i}});fixa(b)});
+  fixa(0)}
 function colsSvg(M,W=1000,H=240){ // entradas x saídas por mês + linha do saldo final
   const P=46,B=26,n=M.length,mx=Math.max(...M.map(m=>Math.max(m.ent||0,m.sai||0,m.fim||0)),1),cw=(W-P-10)/n,y=v=>12+(1-v/mx)*(H-B-24);
   let g='';for(let i=0;i<=4;i++){const v=mx*i/4;g+=`<line x1="${P}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#2E2A36"/><text x="${P-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A8496">${Math.round(v/1000)}k</text>`}
@@ -174,7 +195,7 @@ function render(G){
    ${G.depois.movs.length?`<h3>Depois do mês, até ${ddy(G.ext_ate)}</h3>${extratoHtml(G.depois.movs,'ed')}`:''}
    <p class="note" style="margin-top:28px">Fonte: extrato Sicredi (PDF) conferido linha a linha com o saldo do banco, planilha de caixa em espécie e borderôs dos shows. Shows à frente vêm da agenda de vendas.</p>`;
   $('#app').innerHTML=h;$('#app').hidden=false;
-  ligaExtrato(f.movs,'em');if(G.depois.movs.length)ligaExtrato(G.depois.movs,'ed');
+  ligaExtrato(f.movs,'em');ligaLinha();if(G.depois.movs.length)ligaExtrato(G.depois.movs,'ed');
   $('#vtemp').onclick=()=>{const t=$('#temp'),a=t.hidden;t.hidden=!a;$('#vtemp').textContent=a?'Esconder a temporada ▴':'Ver a temporada inteira ▾';if(a)t.scrollIntoView({behavior:'smooth',block:'start'})};
   $('#temp').addEventListener('click',e=>{const a=e.target.closest('[data-mes]');if(!a)return;e.preventDefault();const k=a.dataset.mes,l=T.movs.filter(m=>m.d.slice(0,7)===k);
     $('#tmes').innerHTML=`<h3>Extrato de ${mesN(k)}</h3>${extratoHtml(l,'tx')}`;ligaExtrato(l,'tx');$('#tmes').scrollIntoView({behavior:'smooth',block:'start'})});
