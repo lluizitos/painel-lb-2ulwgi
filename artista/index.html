@@ -413,9 +413,9 @@ header .wrap{display:flex;align-items:center}
 </div>
 <div id="bd"><div class="sh" id="bds"></div></div>
 </div>
-<script src="../lb.js?v=mxms4cvj"></script>
-<script src="../lbmetas.js?v=mxms4cvj"></script>
-<script src="../lbchat.js?v=mxms4cvj"></script>
+<script src="../lb.js?v=mxms4zz4"></script>
+<script src="../lbmetas.js?v=mxms4zz4"></script>
+<script src="../lbchat.js?v=mxms4zz4"></script>
 <script>
 const SV=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={al:SV('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),ok:SV('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')};
@@ -1022,15 +1022,18 @@ function renderCustos(L){const el=document.getElementById('custos');if(!el)retur
     <div class="cgn">Sem o cachê do cantor${cant?' ('+brl(cant)+')':''}. Técnico de som, iluminador, motorista e roadies = equipe técnica. Diesel já abastecido.</div></div>`}
 /* shows marcados (Vendas ao vivo): quanto já foi pago de cada um */
 function renderMarc(){const el=document.getElementById('marc');if(!el||!D)return;
-  const L=(SHV&&SHV.length?SHV:((D.vendas||{}).shows||[])).filter(x=>ISO.test(String(x.data||'').slice(0,10))&&String(x.data).slice(0,10)>=HOJE&&!/cancel/i.test(x.status||'')).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
-  if(!L.length){el.innerHTML='';return}let tv=0,tr=0;
-  const h=L.map(x=>{const d=String(x.data).slice(0,10),v=+x.valor||0,r=+x.recebido||0,bil=/bilheteria/i.test((x.contratante||'')+' '+(x.tipo||'')),conf=/confirmado/i.test(x.status||'');if(!bil){tv+=v;tr+=r}
+  const T=(SHV&&SHV.length?SHV:((D.vendas||{}).shows||[])).filter(x=>ISO.test(String(x.data||'').slice(0,10))&&!/cancel/i.test(x.status||'')).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const ehBil=x=>/bilheteria/i.test((x.contratante||'')+' '+(x.tipo||''));
+  const L=T.filter(x=>String(x.data).slice(0,10)>=HOJE),A=T.filter(x=>String(x.data).slice(0,10)<HOJE&&!ehBil(x)&&(+x.valor||0)-(+x.recebido||0)>0.5); // 14/12: anteriores só com pendência
+  if(!L.length&&!A.length){el.innerHTML='';return}let tv=0,tr=0;
+  const card=x=>{const d=String(x.data).slice(0,10),v=+x.valor||0,r=+x.recebido||0,bil=/bilheteria/i.test((x.contratante||'')+' '+(x.tipo||'')),conf=/confirmado/i.test(x.status||'');if(!bil){tv+=v;tr+=r}
     const pc=v?Math.min(100,Math.round(r/v*100)):0;
     return `<div class="mkc"><div class="dt"><b>${d.slice(8,10)}</b><small>${MES3[+d.slice(5,7)-1]} · ${DS[new Date(d+'T12:00').getDay()]}</small></div>
       <span class="nm">${esc(x.evento||x.cidade||'Show')}</span><span class="vl">${bil?'<span class="sb">bilheteria</span>':brl(v)}</span>
       <span class="sb">${esc([x.cidade&&x.cidade!==x.evento?x.cidade:'',conf?'confirmado':(x.status||'a confirmar').toLowerCase()].filter(Boolean).join(' · '))}</span><span class="pc" style="color:${bil?'var(--muted)':r>=v-0.5&&v?'var(--pos)':r?'var(--amber)':'var(--muted)'}">${bil?(r?'entrou '+brl(r):'sem info ainda'):r>=v-0.5&&v?'✓ pago':'pago '+brl(r)}</span>
-      ${bil?'':`<div class="br"><i style="width:${pc}%"></i></div>`}</div>`}).join('');
-  el.innerHTML=`<h2 class="tt">Shows marcados <small>${L.length} show${L.length>1?'s':''}</small></h2>${h}
+      ${bil?'':`<div class="br"><i style="width:${pc}%"></i></div>`}</div>`};
+  const h=(L.length?L.map(card).join(''):'<div class="sb" style="margin:0 2px 10px">Nenhum show marcado pela frente.</div>')+(A.length?`<div class="ugr" style="margin:16px 2px 8px">Shows já feitos com pendência</div>`+A.map(card).join(''):'');
+  el.innerHTML=`<h2 class="tt">Shows marcados <small>${L.length} próximo${L.length===1?'':'s'}${A.length?' · '+A.length+' anterior'+(A.length>1?'es':'')+' com pendência':''}</small></h2>${h}
     <div class="mkt"><div class="ubl"><span>Total dos shows (sem bilheteria)</span><b>${brl(tv)}</b></div><div class="ubl"><span>Já pago</span><b style="color:var(--pos)">${brl(tr)}</b></div><div class="ubl"><span>Falta receber</span><b style="color:var(--amber)">${brl(tv-tr)}</b></div></div>`}
 /* alertas do ônibus: Admin → Empresa, tipo Alerta, título começando com "Ônibus" */
 const ONOC=new Set(jso(ST.get('lb_onib_oc')).l||[]);let ONVER=false;
