@@ -357,6 +357,7 @@ header .wrap{display:flex;align-items:center}
 .mkc .sb{font-size:12px;color:var(--muted)}.mkc .pc{text-align:right;font-size:12px;font-weight:700;white-space:nowrap}
 .mkc .br{grid-column:2/-1;height:7px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:4px}.mkc .br i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .mkt{background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:18px}
+.ent .upr .d b{color:var(--sub);font-weight:700}.ent .v{color:var(--pos)}
 .bnd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0 18px}
 .bnr{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:10px 2px;border-top:1px solid var(--line)}
 .bnr .fu{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -383,6 +384,7 @@ header .wrap{display:flex;align-items:center}
     <div class="list" id="pgl" style="margin-top:10px"></div>
     <div id="pgad"></div>
   </div>
+  <div id="entr"></div>
   <div id="onib"></div>
   <div id="custos"></div>
   <div id="marc"></div>
@@ -420,9 +422,9 @@ header .wrap{display:flex;align-items:center}
 </div>
 <div id="bd"><div class="sh" id="bds"></div></div>
 </div>
-<script src="../lb.js?v=mxxdfu8k"></script>
-<script src="../lbmetas.js?v=mxxdfu8k"></script>
-<script src="../lbchat.js?v=mxxdfu8k"></script>
+<script src="../lb.js?v=mxxdkcwf"></script>
+<script src="../lbmetas.js?v=mxxdkcwf"></script>
+<script src="../lbchat.js?v=mxxdkcwf"></script>
 <script>
 const SV=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={al:SV('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),ok:SV('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')};
@@ -924,7 +926,7 @@ function renderWFin(){const el=document.getElementById('wfin');if(!el||!D)return
   if(sd==null&&M.fim==null){el.innerHTML='';return}
   el.innerHTML=`<h2 class="tt">Financeiro</h2><button type="button" class="wg" data-wg="fin"><div><small>Saldo agora</small><b class="${sd<0?'neg':''}">${sd!=null?brl(sd):'—'}</b></div><div><small>Entra no mês</small><b class="pos">${M.ent!=null?brl(M.ent):'—'}</b></div><div><small>Sai no mês</small><b class="neg">${M.sai!=null?brl(Math.abs(M.sai)):'—'}</b></div>${M.fim!=null?`<em>O mês deve terminar com ${brl(M.fim)}</em>`:''}</button>`}
 ['wven','wfin'].forEach(k=>document.getElementById(k).addEventListener('click',e=>{if(e.target.closest('[data-wg]')){setor('fin');scrollTo({top:0,behavior:'smooth'})}}));
-function renderTudo(){try{renderOnib()}catch(e){console.error(e)}try{renderBanda()}catch(e){console.error(e)}try{renderMarc()}catch(e){console.error(e)}renderFiltros();renderCal();renderTL();renderMetas();renderPagar();renderEquipe();urgentes();try{renderVidW()}catch(e){console.error(e)}try{renderWVen();renderWFin()}catch(e){console.error(e)}try{renderUlt()}catch(e){console.error(e)}try{renderProx()}catch(e){console.error(e)}}
+function renderTudo(){try{renderOnib()}catch(e){console.error(e)}try{renderBanda()}catch(e){console.error(e)}try{renderMarc()}catch(e){console.error(e)}try{renderEntr()}catch(e){console.error(e)}renderFiltros();renderCal();renderTL();renderMetas();renderPagar();renderEquipe();urgentes();try{renderVidW()}catch(e){console.error(e)}try{renderWVen();renderWFin()}catch(e){console.error(e)}try{renderUlt()}catch(e){console.error(e)}try{renderProx()}catch(e){console.error(e)}}
 
 /* ---------- 19/11: últimos lançamentos (extrato + app) no topo; o que é de um orçamento, borderô ou show aparece junto: pago / total ---------- */
 let LNV=null,ULT=[];
@@ -1057,6 +1059,17 @@ function renderBanda(){const el=document.getElementById('banda');if(!el||!D)retu
       return `<div class="bnr"><span class="fu">${esc(base||'Equipe')}</span><span class="vl">${totL(e)>0?(a||c?'~':'')+brl(totL(e)):'<span style="color:var(--muted)">a definir</span>'}<i class="${a?'f':c?'a':'c'}">${a?'falta':c?'a combinar':'✓ confirmado'}</i></span>
         <span class="no${a?' fa':''}">${a?'Falta fechar':esc(e.nome)}</span>${ob?`<span class="ob">${esc(ob)}</span>`:''}</div>`}).join('')}
     ${b.obs?`<div class="cgn">${esc(b.obs)}</div>`:''}</div>`}
+/* 21/12: entradas do mês (recebimentos lançados no Vendas, ex.: pelo Bruninho) — lê ao vivo */
+const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function renderEntr(){const el=document.getElementById('entr');if(!el||!D)return;const m=HOJE.slice(0,7),R=[];
+  (SHV&&SHV.length?SHV:((D.vendas||{}).shows||[])).forEach(x=>{let L=x.recebimentos;if(typeof L==='string'){try{L=JSON.parse(L)}catch(e){L=[]}}
+    (Array.isArray(L)?L:[]).forEach(r=>{const d=String(r.data||'').slice(0,10);if(d.slice(0,7)===m&&+r.valor>0)R.push({d,v:+r.valor,sh:x.evento||x.cidade||'',sd:String(x.data||'').slice(0,10),q:r.quem||'',mi:r.meio||'',por:r.por||'',ob:r.obs||''})})});
+  R.sort((a,b)=>b.d.localeCompare(a.d));const tot=R.reduce((a,r)=>a+r.v,0),mn=MESN[+m.slice(5,7)-1];
+  el.innerHTML=`<h2 class="tt">Entradas de ${mn} <small>${R.length?R.length+' lançamento'+(R.length>1?'s':''):''}</small></h2><div class="ub ent">
+    <div class="ubl" style="font-size:15px"><span>Total que entrou em ${mn}</span><b style="color:var(--pos)">${brl(tot)}</b></div>
+    ${R.length?R.map(r=>`<div class="upr"><div class="n">${esc(r.sh)}${ISO.test(r.sd)?` <small style="color:var(--muted);font-weight:600">(show ${ddmm(r.sd)})</small>`:''}</div><div class="v">${brl(r.v)}</div>
+      <div class="f">${ddmm(r.d)}${r.mi?' · '+esc(r.mi):''}${r.q?' · '+esc(r.q):''}</div>
+      <div class="d">${r.por?'lançado por <b>'+esc(r.por)+'</b>':''}${r.ob?(r.por?' · ':'')+esc(r.ob):''}</div></div>`).join(''):`<div class="upr"><div class="f">Nenhuma entrada lançada em ${mn} ainda.</div></div>`}</div>`}
 /* alertas do ônibus: Admin → Empresa, tipo Alerta, título começando com "Ônibus" */
 const ONOC=new Set(jso(ST.get('lb_onib_oc')).l||[]);let ONVER=false;
 function renderOnib(){const el=document.getElementById('onib');if(!el)return;
