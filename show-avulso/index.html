@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141218">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icone.png">
+<title>Borderô da equipe</title>
+<meta name="claude:search" content="Borderô de pagamento da equipe de um show avulso: lista quem tocou ou trabalhou, a função, o valor de cada um e um botão para copiar a chave Pix, com o total a pagar no fim. Página escura em cartão, com destaque rosa.">
+<style>
+:root{--bg:#141218;--card:#1E1C24;--card2:#26232D;--line:#2E2B36;--ink:#F3F1F6;--sub:#B8B3C3;--muted:#8B8697;--pink:#CF1D51;--pinkl:#F0507E;--pos:#7FDDA9;--amber:#F2B66B}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;padding-bottom:60px;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:rgba(20,18,24,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:10px}
+.mk{font-weight:800;font-size:15px}.mk i{font-style:normal;color:var(--pinkl)}
+.chip{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pinkl);border:1px solid var(--pink);border-radius:99px;padding:5px 11px}
+h2.tt{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--pinkl);margin:26px 0 10px}
+.ub{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0 18px}
+.ubh{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:0 2px 4px}
+.ubt{font-size:19px;font-weight:800;margin:0 2px 12px;line-height:1.25}
+.ubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:6px}
+.ubc{background:var(--card2);border-radius:14px;padding:11px 12px}
+.ubl{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0;color:var(--sub)}.ubl b{color:var(--ink);white-space:nowrap}
+.ugr{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 2px 2px}
+.upr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 2px;border-top:1px solid var(--line)}
+.upr .n{font-weight:800;font-size:14.5px}.upr .f{grid-column:1;font-size:12px;color:var(--sub)}.upr .d{grid-column:1;font-size:12px;color:var(--muted);line-height:1.45}
+.upr .d em{font-style:normal;color:var(--amber);font-weight:700}
+.upr .v{grid-column:2;grid-row:1/3;text-align:right;font-weight:800;font-size:16px;white-space:nowrap}
+.upr .bt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.upr .bt button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:8px 13px;min-height:38px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.upr .bt button:focus-visible{outline:2px solid var(--pinkl);outline-offset:2px}
+.upr .bt button.ok{background:rgba(127,221,169,.16);color:var(--pos);border-color:transparent}
+.upr.no{opacity:.55}
+.utot{border-top:2px solid var(--line);margin-top:6px;padding-top:10px}.utot .ubl{font-size:14px}.utot .ubl.g{font-size:17px}.utot .ubl.g b{color:var(--pinkl)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="mk">Borderô <i>·</i> equipe</span><span class="chip">Show avulso</span></div></header>
+<main class="wrap">
+<h2 class="tt">Borderô do show</h2>
+<div class="ub" id="ub"></div>
+</main>
+<script>
+{
+const P=[
+ {g:'Músicos',n:'Baterista',f:'Bateria',it:[['cachê',500]],pix:'',obs:'falta pegar as informações'},
+ {g:'Músicos',n:'Nuno Richeli',f:'Baixista e diretor musical',it:[['cachê',700]],pix:'11185195661'},
+ {g:'Músicos',n:'Leo Sanfona',f:'Sanfona',it:[['cachê',500],['gasolina',100]],pix:'12994173611'},
+ {g:'Músicos',n:'Gabriel Carvalho Duarte',f:'Guitarra',it:[['cachê',500]],pix:'37 998676552'},
+ {g:'Técnica',n:'Luiz Henrique Lopes Ferreira',f:'Técnico de som',it:[['cachê',500]],pix:'37999977527'},
+ {g:'Técnica',n:'Técnico de luz',f:'Iluminação',it:[],pix:'',obs:'não foi',fora:1},
+ {g:'Técnica',n:'Wilker (Mayzena)',f:'Montou o cenário',it:[['cenário',100]],pix:'07450315602'}
+];
+const R=v=>'R$ '+v.toLocaleString('pt-BR');
+const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tot=p=>p.it.reduce((a,b)=>a+b[1],0);
+const sum=L=>L.reduce((a,p)=>a+tot(p),0);
+const T=sum(P), gs=[...new Set(P.map(p=>p.g))];
+let h='<div class="ubh">Show avulso</div><div class="ubt">Equipe do show</div>'+
+ '<div class="ubs"><div class="ubc">'+gs.map(g=>'<div class="ubl"><span>'+e(g)+'</span><b>'+R(sum(P.filter(p=>p.g===g)))+'</b></div>').join('')+
+ '</div><div class="ubc"><div class="ubl"><span>Pessoas</span><b>'+P.filter(p=>!p.fora).length+'</b></div><div class="ubl"><span>Total a pagar</span><b>'+R(T)+'</b></div></div></div>';
+h+=gs.map(g=>'<div class="ugr">'+e(g)+'</div>'+P.filter(p=>p.g===g).map(p=>{
+ const i=P.indexOf(p);
+ const d=p.it.length>1?p.it.map(x=>x[0]+' '+R(x[1])).join(' + '):(p.pix?'Pix '+p.pix:'');
+ return '<div class="upr'+(p.fora?' no':'')+'"><div class="n">'+e(p.n)+'</div><div class="v">'+(p.fora?'—':R(tot(p)))+'</div>'+
+  '<div class="f">'+e(p.f)+'</div>'+
+  (d||p.obs?'<div class="d">'+e(d)+(p.obs?(d?' · ':'')+'<em>'+e(p.obs)+'</em>':'')+'</div>':'')+
+  (p.pix?'<div class="bt"><button data-i="'+i+'">📋 Copiar Pix</button></div>':'')+'</div>';
+}).join('')).join('');
+h+='<div class="utot"><div class="ubl g"><span>Total</span><b>'+R(T)+'</b></div></div>';
+const ub=document.getElementById('ub');ub.innerHTML=h;
+ub.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button[data-i]');if(!b)return;
+ const pix=P[b.dataset.i].pix.replace(/\s/g,'');
+ try{await navigator.clipboard.writeText(pix);b.textContent='✓ Copiado';b.classList.add('ok')}catch{b.textContent=pix}
+ setTimeout(()=>{b.textContent='📋 Copiar Pix';b.classList.remove('ok')},2500);
+});
+}
+</script>
+</body>
+</html>
