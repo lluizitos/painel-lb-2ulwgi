@@ -375,6 +375,7 @@ header .wrap{display:flex;align-items:center}
 <div id="lbq"></div>
 
 <section id="s_agenda">
+  <div id="banda"></div>
   <div id="ultb"></div>
   <div id="s_pags" hidden>
     <h2 class="tt">Pagamentos pendentes <small id="tpag"></small></h2>
@@ -383,7 +384,6 @@ header .wrap{display:flex;align-items:center}
     <div id="pgad"></div>
   </div>
   <div id="onib"></div>
-  <div id="banda"></div>
   <div id="custos"></div>
   <div id="marc"></div>
   <div class="rod"><button type="button" class="btn" id="vfin">Ver financeiro</button></div>
@@ -420,9 +420,9 @@ header .wrap{display:flex;align-items:center}
 </div>
 <div id="bd"><div class="sh" id="bds"></div></div>
 </div>
-<script src="../lb.js?v=mxmsyjw1"></script>
-<script src="../lbmetas.js?v=mxmsyjw1"></script>
-<script src="../lbchat.js?v=mxmsyjw1"></script>
+<script src="../lb.js?v=mxxdfu8k"></script>
+<script src="../lbmetas.js?v=mxxdfu8k"></script>
+<script src="../lbchat.js?v=mxxdfu8k"></script>
 <script>
 const SV=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={al:SV('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),ok:SV('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')};
@@ -1045,15 +1045,15 @@ function renderMarc(){const el=document.getElementById('marc');if(!el||!D)return
 /* 14/12: situação da banda do próximo show que ainda tem vaga aberta (borderô com "A definir" ou valor a combinar) */
 function renderBanda(){const el=document.getElementById('banda');if(!el||!D)return;
   const aberto=e=>!e.pessoa&&(e.a_definir||e.nome==='A definir'),comb=e=>/combinar/i.test((e.sit||'')+' '+(e.funcao||''));
-  const b=Object.values(D.borderos||{}).filter(b=>b.equipe&&b.tipo!=='despesa'&&b.data>=HOJE&&b.equipe.some(e=>!e.fora&&(aberto(e)||comb(e)))).sort((a,b)=>a.data.localeCompare(b.data))[0];
+  const b=Object.values(D.borderos||{}).filter(b=>b.equipe&&b.tipo!=='despesa'&&b.data>=HOJE&&(/natal/i.test(b.show||'')||b.equipe.some(e=>!e.fora&&(aberto(e)||comb(e))))).sort((a,b)=>a.data.localeCompare(b.data))[0];
   if(!b){el.innerHTML='';return}
   const E=b.equipe.filter(e=>!e.fora&&e.grupo!=='Comissão'),ok=E.filter(e=>!aberto(e)&&!comb(e)).length,falta=E.filter(aberto),tot=E.reduce((a,e)=>a+totL(e),0);
-  const nomeS=/natal/i.test(b.show||'')?'Banda do Natal':'Situação da banda';
+  const nomeS=/natal/i.test(b.show||'')?'Borderô prévio · Natal':'Situação da banda';
   el.innerHTML=`<h2 class="tt">${nomeS} <small>${ddmm(b.data)} · ${esc(b.show||'')}</small></h2><div class="bnd">
     <div class="ubl"><span>Fechados</span><b>${ok} de ${E.length}</b></div>
     <div class="ubl"><span>Falta fechar</span><b style="white-space:normal;text-align:right;max-width:62%;color:${falta.length?'var(--neg)':'var(--pos)'}">${falta.length?esc(falta.map(e=>String(e.funcao||'').split(/\s[(·]/)[0].trim()).join(', ')):'ninguém'}</b></div>
     <div class="ubl" style="margin-bottom:6px"><span>Custo previsto da equipe <small>(com estimativas)</small></span><b>${brl(tot)}</b></div>
-    ${E.map(e=>{const fn=String(e.funcao||''),base=fn.split(/\s[(·]/)[0].trim(),ob=(fn.match(/\(([^)]+)\)/)||[])[1]||'',a=aberto(e),c=comb(e);
+    ${E.map(e=>{const fn=String(e.funcao||''),base=fn.split(/\s[(·]/)[0].trim(),ob=e.obs||(fn.match(/\(([^)]+)\)/)||[])[1]||'',a=aberto(e),c=comb(e);
       return `<div class="bnr"><span class="fu">${esc(base||'Equipe')}</span><span class="vl">${totL(e)>0?(a||c?'~':'')+brl(totL(e)):'<span style="color:var(--muted)">a definir</span>'}<i class="${a?'f':c?'a':'c'}">${a?'falta':c?'a combinar':'✓ confirmado'}</i></span>
         <span class="no${a?' fa':''}">${a?'Falta fechar':esc(e.nome)}</span>${ob?`<span class="ob">${esc(ob)}</span>`:''}</div>`}).join('')}
     ${b.obs?`<div class="cgn">${esc(b.obs)}</div>`:''}</div>`}
