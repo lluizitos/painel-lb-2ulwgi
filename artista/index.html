@@ -358,6 +358,10 @@ header .wrap{display:flex;align-items:center}
 .mkc .br{grid-column:2/-1;height:7px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:4px}.mkc .br i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .mkt{background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:18px}
 .ent .upr .d b{color:var(--sub);font-weight:700}.ent .v{color:var(--pos)}
+.bpv{background:linear-gradient(135deg,rgba(207,29,81,.22),rgba(207,29,81,.05));border:1px solid rgba(240,80,126,.45);border-radius:18px;padding:16px 16px 14px;margin:14px 0 10px}
+.bpk{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pinkl)}
+.bpt{font-size:28px;font-weight:800;line-height:1.1;margin:4px 0 2px}.bps{color:var(--sub);font-size:13px}
+.bpc{margin-top:12px;display:grid}.bpc span{font-size:12px;color:var(--sub);font-weight:700}.bpc b{font-size:34px;font-weight:800;line-height:1.1}.bpc small{font-size:12px;color:var(--muted)}
 .bnd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0 18px}
 .bnr{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:10px 2px;border-top:1px solid var(--line)}
 .bnr .fu{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -422,9 +426,9 @@ header .wrap{display:flex;align-items:center}
 </div>
 <div id="bd"><div class="sh" id="bds"></div></div>
 </div>
-<script src="../lb.js?v=mxxdkcwf"></script>
-<script src="../lbmetas.js?v=mxxdkcwf"></script>
-<script src="../lbchat.js?v=mxxdkcwf"></script>
+<script src="../lb.js?v=mxxdmq28"></script>
+<script src="../lbmetas.js?v=mxxdmq28"></script>
+<script src="../lbchat.js?v=mxxdmq28"></script>
 <script>
 const SV=d=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={al:SV('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),ok:SV('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')};
@@ -1049,15 +1053,24 @@ function renderBanda(){const el=document.getElementById('banda');if(!el||!D)retu
   const aberto=e=>!e.pessoa&&(e.a_definir||e.nome==='A definir'),comb=e=>/combinar/i.test((e.sit||'')+' '+(e.funcao||''));
   const b=Object.values(D.borderos||{}).filter(b=>b.equipe&&b.tipo!=='despesa'&&b.data>=HOJE&&(/natal/i.test(b.show||'')||b.equipe.some(e=>!e.fora&&(aberto(e)||comb(e))))).sort((a,b)=>a.data.localeCompare(b.data))[0];
   if(!b){el.innerHTML='';return}
-  const E=b.equipe.filter(e=>!e.fora&&e.grupo!=='Comissão'),ok=E.filter(e=>!aberto(e)&&!comb(e)).length,falta=E.filter(aberto),tot=E.reduce((a,e)=>a+totL(e),0);
-  const nomeS=/natal/i.test(b.show||'')?'Borderô prévio · Natal':'Situação da banda';
-  el.innerHTML=`<h2 class="tt">${nomeS} <small>${ddmm(b.data)} · ${esc(b.show||'')}</small></h2><div class="bnd">
+  const E=b.equipe.filter(e=>!e.fora&&e.grupo!=='Comissão'),ok=E.filter(e=>!aberto(e)&&!comb(e)).length,falta=E.filter(aberto),IT=(b.itens||[]).filter(t=>+t.valor>0);
+  const teq=E.reduce((a,e)=>a+totL(e),0),tit=IT.reduce((a,t)=>a+(+t.valor||0),0),tot=teq+tit;
+  /* 21/12: custo por setor */
+  const C={'Cantor':0,'Músicos':0,'Equipe técnica':0,'Motorista e montagem':0,'CO2 e itens':tit};
+  E.forEach(e=>{const fn=String(e.funcao||''),v=totL(e);if(/cantor/i.test(fn))C['Cantor']+=v;else if(/motor|carreg|mont/i.test(fn))C['Motorista e montagem']+=v;else if(e.grupo==='Músicos')C['Músicos']+=v;else C['Equipe técnica']+=v});
+  const S=Object.entries(C).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...S.map(x=>x[1]));
+  const titulo=/natal/i.test(b.show||'')?'Borderô prévio do Natal':'Borderô prévio';
+  el.innerHTML=`<div class="bpv"><div class="bpk">Borderô prévio · ${ddmm(b.data)}</div><div class="bpt">${esc(titulo)}</div><div class="bps">${esc(b.show||'')}${b.local?' · '+esc(b.local):''}</div>
+    <div class="bpc"><span>Custo total previsto</span><b>${brl(tot)}</b><small>equipe ${brl(teq)}${tit?' + CO2 e itens '+brl(tit):''}${falta.length?' · com estimativa de quem falta fechar':''}</small></div></div>
+    <div class="cgr">${S.map(([k,v])=>`<div class="cgl"><span>${k}</span><div class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${brl(v)}<small>${Math.round(v/tot*100)}%</small></b></div>`).join('')}</div>
+    <div class="bnd">
     <div class="ubl"><span>Fechados</span><b>${ok} de ${E.length}</b></div>
-    <div class="ubl"><span>Falta fechar</span><b style="white-space:normal;text-align:right;max-width:62%;color:${falta.length?'var(--neg)':'var(--pos)'}">${falta.length?esc(falta.map(e=>String(e.funcao||'').split(/\s[(·]/)[0].trim()).join(', ')):'ninguém'}</b></div>
-    <div class="ubl" style="margin-bottom:6px"><span>Custo previsto da equipe <small>(com estimativas)</small></span><b>${brl(tot)}</b></div>
+    <div class="ubl" style="margin-bottom:6px"><span>Falta fechar</span><b style="white-space:normal;text-align:right;max-width:62%;color:${falta.length?'var(--neg)':'var(--pos)'}">${falta.length?esc(falta.map(e=>String(e.funcao||'').split(/\s[(·]/)[0].trim()).join(', ')):'ninguém'}</b></div>
     ${E.map(e=>{const fn=String(e.funcao||''),base=fn.split(/\s[(·]/)[0].trim(),ob=e.obs||(fn.match(/\(([^)]+)\)/)||[])[1]||'',a=aberto(e),c=comb(e);
       return `<div class="bnr"><span class="fu">${esc(base||'Equipe')}</span><span class="vl">${totL(e)>0?(a||c?'~':'')+brl(totL(e)):'<span style="color:var(--muted)">a definir</span>'}<i class="${a?'f':c?'a':'c'}">${a?'falta':c?'a combinar':'✓ confirmado'}</i></span>
         <span class="no${a?' fa':''}">${a?'Falta fechar':esc(e.nome)}</span>${ob?`<span class="ob">${esc(ob)}</span>`:''}</div>`}).join('')}
+    ${IT.map(t=>`<div class="bnr"><span class="fu">${esc(t.desc||'Item')}</span><span class="vl">${brl(+t.valor)}<i class="c">item</i></span><span class="no">${esc(t.para||'')}</span></div>`).join('')}
+    <div class="ubl" style="border-top:2px solid var(--line);margin-top:6px;padding-top:10px;font-size:16px"><span>Custo total previsto</span><b style="color:var(--pinkl)">${brl(tot)}</b></div>
     ${b.obs?`<div class="cgn">${esc(b.obs)}</div>`:''}</div>`}
 /* 21/12: entradas do mês (recebimentos lançados no Vendas, ex.: pelo Bruninho) — lê ao vivo */
 const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
