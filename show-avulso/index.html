@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141218">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../icone.png">
-<title>Borderô da equipe</title>
+<title>Sem Repertorio 19-12-26</title>
 <meta name="claude:search" content="Borderô de pagamento da equipe de um show avulso: lista quem tocou ou trabalhou, a função, o valor de cada um e um botão para copiar a chave Pix, com o total a pagar no fim. Página escura em cartão, com destaque rosa.">
 <style>
 :root{--bg:#141218;--card:#1E1C24;--card2:#26232D;--line:#2E2B36;--ink:#F3F1F6;--sub:#B8B3C3;--muted:#8B8697;--pink:#CF1D51;--pinkl:#F0507E;--pos:#7FDDA9;--amber:#F2B66B}
@@ -40,7 +40,7 @@ h2.tt{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:upperca
 <body>
 <header><div class="wrap"><span class="mk">Borderô <i>·</i> equipe</span><span class="chip">Show avulso</span></div></header>
 <main class="wrap">
-<h2 class="tt">Borderô do show</h2>
+<h2 class="tt">Borderô · Sem Repertorio</h2>
 <div class="ub" id="ub"></div>
 </main>
 <script>
@@ -59,7 +59,7 @@ const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tot=p=>p.it.reduce((a,b)=>a+b[1],0);
 const sum=L=>L.reduce((a,p)=>a+tot(p),0);
 const T=sum(P), gs=[...new Set(P.map(p=>p.g))];
-let h='<div class="ubh">Show avulso</div><div class="ubt">Equipe do show</div>'+
+let h='<div class="ubh">Show avulso</div><div class="ubt">Sem Repertorio · 19-12-26</div>'+
  '<div class="ubs"><div class="ubc">'+gs.map(g=>'<div class="ubl"><span>'+e(g)+'</span><b>'+R(sum(P.filter(p=>p.g===g)))+'</b></div>').join('')+
  '</div><div class="ubc"><div class="ubl"><span>Pessoas</span><b>'+P.filter(p=>!p.fora).length+'</b></div><div class="ubl"><span>Total a pagar</span><b>'+R(T)+'</b></div></div></div>';
 h+=gs.map(g=>'<div class="ugr">'+e(g)+'</div>'+P.filter(p=>p.g===g).map(p=>{
